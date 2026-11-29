@@ -1,4 +1,4 @@
-// 高光卡片和视频要的数据和文字：档案、示例共用（D91）。
+// 高光卡片和视频要的数据和文字：档案、示例共用。
 import type { Candle, FilmText, FilmTrade } from '../../charts/film'
 import { fmtNum } from '../../charts/scale'
 import { evLong } from '../../lib/calendar'

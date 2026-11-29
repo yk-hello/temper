@@ -1,4 +1,4 @@
-// Package bots 交易机器人（D41、D42、D83）：现货网格、合约网格、DCA、抄底、定投。
+// Package bots 交易机器人：现货网格、合约网格、DCA、抄底、定投。
 // 每个机器人是一个引擎，用 bot:<id> 的来源下单，同一账户同一个币只有一个引擎。
 // 现货和合约都走 Exec 接口，所以逻辑只有一份。
 package bots
@@ -14,7 +14,7 @@ const (
 	SpotGrid = "spot_grid"
 	PerpGrid = "perp_grid"
 	DCA      = "dca"
-	Dip      = "dip"  // 抄底：等跌到才开始的 DCA（D83）
+	Dip      = "dip"  // 抄底：等跌到才开始的 DCA
 	Recur    = "plan" // 定投
 )
 

@@ -11,7 +11,7 @@ import (
 type Engines struct {
 	Perps *trading.Engine
 	Spots *spot.Engine
-	// Live 交易所账户（D93）：信号绑在实盘账户上时，单子发到交易所。没接实盘时是 nil
+	// Live 交易所账户：信号绑在实盘账户上时，单子发到交易所。没接实盘时是 nil
 	Live trading.Desk
 }
 

@@ -12,7 +12,7 @@ import (
 // ErrNotFound 没有这条，或者不是这个人的。
 var ErrNotFound = errors.New("NOT_FOUND")
 
-// 前一版（D88）有验真编号、邀请码、撤回和软删除，D90、D91 都去掉了：已经建好的表在这里改掉。
+// 前一版有验真编号、邀请码、撤回和软删除，都去掉了：已经建好的表在这里改掉。
 const schema = `
 create table if not exists highlights (
   id       bigserial primary key,

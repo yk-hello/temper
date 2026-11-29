@@ -46,7 +46,7 @@ type Perms struct {
 }
 
 // Check 查这把密钥能不能用：能读合约账户、没开提现和划转、账户是单向持仓。
-// 提现和划转的权限是硬拒（D90：系统不碰钱）；没绑 IP 只提醒不拒（测试网绑不了 IP）。
+// 提现和划转的权限是硬拒（系统不碰钱）；没绑 IP 只提醒不拒（测试网绑不了 IP）。
 func Check(ctx context.Context, c *binance.Client, env string) (*Perms, error) {
 	p := &Perms{}
 	acc, err := c.Account(ctx)
@@ -310,7 +310,7 @@ func (h *API) arm(w http.ResponseWriter, r *http.Request, u *auth.User) {
 	write(w, 200, map[string]bool{"ok": true})
 }
 
-// confirm 下单前要不要弹确认：打开随时可以，关掉要二级密码（D96）。
+// confirm 下单前要不要弹确认：打开随时可以，关掉要二级密码。
 func (h *API) confirm(w http.ResponseWriter, r *http.Request, u *auth.User) {
 	id, ok := pathID(r)
 	var in struct {

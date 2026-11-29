@@ -56,14 +56,14 @@ function Help() {
   )
 }
 
-/** 管理员全局停机时，每个人的顶栏都亮一个标记（D89 第 5 条）。管理员点它进管理后台 */
+/** 管理员全局停机时，每个人的顶栏都亮一个标记。管理员点它进管理后台 */
 function HaltMark() {
   const t = useT()
   const s = useSession()
   const h = useSystem(true)
   if (!h?.level) return null
   const tip = [t(h.level === 2 ? 'adm.markTip2' : 'adm.markTip1'), h.reason, h.at ? fmtTime(h.at) : ''].filter(Boolean).join(' · ')
-  // 停机了谁都要看得到；能点进"系统"页的只有所有者（D113）
+  // 停机了谁都要看得到；能点进"系统"页的只有所有者
   const owner = s.state === 'in' && s.user.owner
   return owner
     ? <a className="bar-halt" {...linkProps('admin')} data-tip={tip} data-halt-mark={h.level}><span className="sq warn" /><span>{t('adm.mark')}</span></a>
@@ -132,7 +132,7 @@ export function Bar({ page, children }: { page: string; children?: ReactNode }) 
         <PrivacyButton />
         <Help />
         {/* "系统"页（全局停机、发信邮箱、AI 点评、注册开关……）：原来只在"？"菜单和账户页最底下，用户找不到（11-16） */}
-        {/* 只有所有者能进"系统"页（D113）：别的账号不显示这个入口 */}
+        {/* 只有所有者能进"系统"页：别的账号不显示这个入口 */}
         {s.state === 'in' && s.user.owner && (
           <a className="bar-sys" {...linkProps('admin')} aria-label={t('adm.title')} title={t('adm.title')} aria-current={page === 'admin' ? 'page' : undefined} data-sys-entry>
             <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">

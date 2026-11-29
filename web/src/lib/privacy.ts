@@ -1,4 +1,4 @@
-// 公共场合模式（隐藏金额）。D33 配套、D35。
+// 公共场合模式（隐藏金额）。配套、。
 // 快捷键：
 //   H              在任何页面直接按（输入框里打字时不触发）
 //   Ctrl + Shift + H（Mac：⌘ + Shift + H） 在输入框里也能用
@@ -86,7 +86,7 @@ function showToast(text: string, key?: string) {
     k.append(a ?? '', kb, b ?? '')
     toastEl.appendChild(k)
   }
-  // 锚定（D68）：用户刚点过的按钮旁边升起；后台推送来的提醒（止盈止损触发、强平）没有锚点，出现在屏幕底部
+  // 锚定：用户刚点过的按钮旁边升起；后台推送来的提醒（止盈止损触发、强平）没有锚点，出现在屏幕底部
   const a = lastAnchor(900)
   const el = toastEl
   el.classList.remove('anchored')

@@ -1,4 +1,4 @@
-// 地址栏和页面一致（D118 第 5 条，11-28 外部反馈）：从 ?page=trade&i=ETH-PERP 进来、在页面里切到 SOL，
+// 地址栏和页面一致（11-28 外部反馈）：从 ?page=trade&i=ETH-PERP 进来、在页面里切到 SOL，
 // 地址栏要跟着变；刷新、去登录再回来都还是 SOL。图表样式、市场页和复盘页的标签同理；地址栏没写的不加。
 // 用法：node e2e-urlsync.mjs <截图目录> <前端地址>。会注册账号，不要对着 8080 跑。
 import { createRequire } from 'module'

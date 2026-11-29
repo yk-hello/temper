@@ -100,7 +100,7 @@ func (a *API) create(w http.ResponseWriter, r *http.Request, u *auth.User) {
 		fail(w, ErrBadID)
 		return
 	}
-	// 新建不要二级密码（D107）：新策略没有人跟随，碰不到钱；把它接到交易所账户上跟随时要二级密码。
+	// 新建不要二级密码：新策略没有人跟随，碰不到钱；把它接到交易所账户上跟随时要二级密码。
 	// 换密钥、吊销仍然要：换掉你正在跟随的策略的密钥，就能借它往你的账户下单
 	k, err := a.S.Create(r.Context(), u.ID, in.StrategyID, in.Name)
 	if err != nil {

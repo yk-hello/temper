@@ -50,7 +50,7 @@ func (s *Sim) takeAdded() []string {
 }
 
 // SetPrice 把某个品种的价格直接设到 price，之后接着随机游走。只有模拟行情有这个功能，
-// 用来在测试环境造出强平、止损这类不好等的场景（D75）。
+// 用来在测试环境造出强平、止损这类不好等的场景。
 func (s *Sim) SetPrice(symbol string, price float64) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

@@ -3,7 +3,7 @@ package trading
 import "github.com/shopspring/decimal"
 
 // Executor 系统下单（跟随、执行算法）要用的一套方法。模拟盘引擎（*Engine）和交易所账户（live.Desks）都实现它，
-// Mux 按账户编号分过去：这样同一个策略既能驱动模拟账户，也能驱动交易所账户（18 第 5.2 条）。
+// Mux 按账户编号分过去：这样同一个策略既能驱动模拟账户，也能驱动交易所账户。
 type Executor interface {
 	Brief(acct int64) (*Brief, error)
 	PlaceAs(acct int64, r OrderReq, source, tag string) (*Order, error)
@@ -17,7 +17,7 @@ type Executor interface {
 	Note(acct int64, kind, inst, reason string) error
 	FillSeq(acct int64) int64
 	ManualFills(acct, after int64) (map[string]bool, int64)
-	// 下面三个只看品种：模拟盘和交易所用同一套品种规则（D92）、同一份币安盘口
+	// 下面三个只看品种：模拟盘和交易所用同一套品种规则、同一份币安盘口
 	RoundPrice(inst string, buy bool, px decimal.Decimal) (decimal.Decimal, bool)
 	RoundQty(inst string, q decimal.Decimal) (decimal.Decimal, bool)
 	RestPrice(inst string, buy bool, limit decimal.Decimal) (decimal.Decimal, bool)

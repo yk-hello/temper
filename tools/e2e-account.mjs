@@ -1,5 +1,5 @@
 // 验收模块 1 的端到端测试（docs/12：1.1–1.10）：
-//   注册（账户名 + 密码，D113）→ 账户页绑定邮箱并验证 → 二级密码 → 模拟账户（新建、改名、重置）→ 语言 → 退出 → 登录（登录页没有钱包），
+//   注册（账户名 + 密码）→ 账户页绑定邮箱并验证 → 二级密码 → 模拟账户（新建、改名、重置）→ 语言 → 退出 → 登录（登录页没有钱包），
 //   然后登录页、账户页过 16 种设备（横向溢出、页面报错、键盘焦点）。
 // 准备：后端用 AUTH_DEV=1（默认）运行，前端在 BASE 上能访问（vite preview 或 docker 的 8080）。
 //   cd tools && npm i --no-save playwright ethers@6.13.4
@@ -24,7 +24,7 @@ const ctx = await browser.newContext({ viewport: { width: 1536, height: 864 }, d
 await ctx.addInitScript(() => localStorage.setItem('qs.wizardSeen', '1'))
 const page = await ctx.newPage()
 watch(page)
-const email = `e2e${Date.now()}` // 账户名（D113）；变量名沿用
+const email = `e2e${Date.now()}` // 账户名；变量名沿用
 
 await page.goto(BASE + '/?page=login')
 await page.waitForSelector('.au-card')
@@ -32,7 +32,7 @@ ok(await page.locator('.au-title').innerText() === '登录', '登录页中文')
 await page.screenshot({ path: `${OUT}/flow-01-login.png` })
 await page.getByRole('button', { name: '注册' }).click()
 await page.waitForFunction(() => document.querySelector('.au-title')?.textContent === '注册')
-// 账户名（D113）：太短、带空格都说清楚；不要邮箱
+// 账户名：太短、带空格都说清楚；不要邮箱
 ok(await page.locator('input[type="email"]').count() === 0, '注册不要邮箱')
 await page.getByLabel('账户名').fill('a')
 await page.locator('.au-submit').click()
@@ -106,7 +106,7 @@ ok(true, '改名')
 await page.locator('[data-papers] tbody tr').first().getByRole('button', { name: '重置' }).click()
 await page.waitForSelector('.dlg-back.on')
 await page.screenshot({ path: `${OUT}/flow-05-reset.png` })
-// 重置不要二级密码（D103，"不再限制额度和重置，完全自由"）；二级密码的锁定由 Go 测试 TestTradePassword 覆盖
+// 重置不要二级密码（"不再限制额度和重置，完全自由"）；二级密码的锁定由 Go 测试 TestTradePassword 覆盖
 ok(await page.locator('.dlg input[type="password"]').count() === 0, '重置不用填二级密码')
 await page.locator('.dlg .btn.danger').click()
 await page.waitForSelector('.dlg-back', { state: 'detached' })
@@ -146,7 +146,7 @@ await page.waitForSelector('.bar-user')
 ok(true, '账户名登录成功')
 const state = await ctx.storageState()
 
-// 登录页没有钱包、没有邮箱（D113）；英文浏览器默认英文
+// 登录页没有钱包、没有邮箱；英文浏览器默认英文
 {
   const wctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, locale: 'en-US' })
   await wctx.addInitScript(() => localStorage.setItem('qs.wizardSeen', '1'))

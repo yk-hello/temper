@@ -1,4 +1,4 @@
-// 经济事件（可视化 A）：议息、PCE、GDP。后端只用官方日历（D56），每 5 分钟取一次就够。
+// 经济事件（可视化 A）：议息、PCE、GDP。后端只用官方日历，每 5 分钟取一次就够。
 import { recall, remember } from './cache'
 import { useEffect, useState } from 'react'
 import { tr, type Key } from './i18n'
@@ -8,7 +8,7 @@ export interface EconEvent { t: number; key: string; title: string; vol?: { n: n
 type CalResp = { events: EconEvent[]; auto?: boolean; until?: number }
 const last = recall<CalResp>('/api/calendar') // 刷新浏览器也先显示上一次的（lib/cache.ts）
 let cache: EconEvent[] = last?.events ?? []
-/** 日程会不会自己更新（D102）：auto = 部署的人配了 FRED；until = 内置的美国劳工统计局日程到哪天 */
+/** 日程会不会自己更新：auto = 部署的人配了 FRED；until = 内置的美国劳工统计局日程到哪天 */
 export let calMeta: { auto: boolean; until: number } = { auto: !!last?.auto, until: last?.until ?? 0 }
 const subs = new Set<(v: EconEvent[]) => void>()
 let timer = 0

@@ -48,7 +48,7 @@ go vet ./...
 go test ./...                    # tests that need no database
 
 # Tests with a database: start a throwaway PostgreSQL. The tests empty the tables they use, so never point them at a database with data in it
-docker run -d --rm --name qs-test-pg -e POSTGRES_USER=qs -e POSTGRES_PASSWORD=test -e POSTGRES_DB=qs_gotest -p 127.0.0.1:55433:5432 timescale/timescaledb:latest-pg16
+docker run -d --rm --name qs-test-pg -e POSTGRES_USER=qs -e POSTGRES_PASSWORD=test -e POSTGRES_DB=qs_gotest -p 127.0.0.1:55433:5432 timescale/timescaledb:2.32.1-pg16
 QS_TEST_DB='postgres://qs:test@127.0.0.1:55433/qs_gotest?sslmode=disable' go test -p 1 ./...
 
 # Frontend: type check and build

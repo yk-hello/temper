@@ -4,7 +4,7 @@ import "github.com/shopspring/decimal"
 
 // 模块 4 给引擎加的东西：下单预检（纪律锁）、撤开仓单、提醒、按来源查成交。
 
-// PreOrder 开仓或加仓前的预检信息。减仓和平仓不经过预检（D07：任何时候都接受）。
+// PreOrder 开仓或加仓前的预检信息。减仓和平仓不经过预检（任何时候都接受）。
 type PreOrder struct {
 	Account    int64
 	Instrument string

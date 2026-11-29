@@ -134,7 +134,7 @@ html[lang='en'] .rk-sum .rk-g-row { grid-template-columns: 124px minmax(80px, 1f
   .rk-acts { gap: 8px; }
 }
 
-/* 压力测试的三种看法（18 第 10.3 条） */
+/* 压力测试的三种看法 */
 .rk-g-head { gap: 10px; }
 .rk-g-head .seg { flex: none; }
 .rk-hs { max-height: none; flex: 1 1 auto; container-type: inline-size; }

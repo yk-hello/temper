@@ -264,7 +264,7 @@ func (c *client) paperList() []map[string]any {
 
 func idOf(a map[string]any) string { return strconv.FormatInt(int64(a["id"].(float64)), 10) }
 
-// 1.1 注册（D113 起是账户名 + 密码；账户名是邮箱的照常验证）
+// 1.1 注册（是账户名 + 密码；账户名是邮箱的照常验证）
 func TestRegister(t *testing.T) {
 	e := newEnv(t)
 	c := e.client()
@@ -272,7 +272,7 @@ func TestRegister(t *testing.T) {
 	c.expect(400, "BAD_NAME", "POST", "/api/auth/register", map[string]string{"name": "has space", "password": "password-123"})
 	c.expect(400, "BAD_NAME", "POST", "/api/auth/register", map[string]string{"name": strings.Repeat("x", 65), "password": "password-123"})
 	c.expect(400, "WEAK_PASSWORD", "POST", "/api/auth/register", map[string]string{"name": "trader02", "password": "123456789"})
-	// 账户名 + 密码（D113）：不要邮箱、不发验证码；不分大小写
+	// 账户名 + 密码：不要邮箱、不发验证码；不分大小写
 	r := c.must("POST", "/api/auth/register", map[string]string{"name": "Trader01 ", "password": "password-123", "lang": "zh"})
 	u := userOf(r)
 	if u["name"] != "trader01" || u["email"] != nil || r.body["dev_code"] != nil || u["owner"] != true {
@@ -345,7 +345,7 @@ func TestLoginSessionLockout(t *testing.T) {
 	x.expect(401, "BAD_LOGIN", "POST", "/api/auth/login", map[string]string{"email": "nobody@example.com", "password": "password-123"})
 }
 
-// 1.3 邮箱验证码（D113 起在账户页绑定邮箱时发）
+// 1.3 邮箱验证码（在账户页绑定邮箱时发）
 func TestEmailCode(t *testing.T) {
 	e := newEnv(t)
 	c := e.client()
@@ -396,7 +396,7 @@ func (c *client) siwe(w wallet, path string) resp {
 // 1.5 绑定和解绑
 func TestBindUnbind(t *testing.T) {
 	e := newEnv(t)
-	// 钱包登录、绑定钱包的接口关掉了（D113）
+	// 钱包登录、绑定钱包的接口关掉了
 	e.client().expect(404, "", "GET", "/api/auth/siwe/nonce", nil)
 	c := e.client()
 	c.register("erin")
@@ -428,7 +428,7 @@ func TestTradePassword(t *testing.T) {
 	c := e.client()
 	c.register("frank@example.com")
 	a := c.paperList()[0]
-	// 重置模拟账户不再要二级密码（D103）
+	// 重置模拟账户不再要二级密码
 	c.must("POST", "/api/paper-accounts/"+idOf(a)+"/reset", map[string]string{})
 	c.expect(400, "WEAK_PASSWORD", "POST", "/api/me/trade-password", map[string]string{"new": "12345"})
 	c.expect(400, "SAME_AS_LOGIN", "POST", "/api/me/trade-password", map[string]string{"new": "password-123"})
@@ -508,7 +508,7 @@ func TestPaperAccounts(t *testing.T) {
 		t.Fatalf("交易引擎开户回调 %d 次，应为 11", len(opened))
 	}
 	mu.Unlock()
-	// 删除（D108）：归档、不新建；要通知各引擎停掉；至少留一个；不要二级密码
+	// 删除：归档、不新建；要通知各引擎停掉；至少留一个；不要二级密码
 	var archivedIDs []int64
 	e.svc.OnPaperArchive = func(_, id int64) { archivedIDs = append(archivedIDs, id) }
 	l = c.paperList()

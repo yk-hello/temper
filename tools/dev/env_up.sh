@@ -6,7 +6,7 @@ sync_src
 if ! docker ps --format '{{.Names}}' | grep -q '^qs-test-pg$'; then
   # 数据放在内存里（--tmpfs），容器停了就没了；Docker Desktop 重启后要重新起
   MSYS_NO_PATHCONV=1 docker run -d --rm --name qs-test-pg -e POSTGRES_USER=qs -e POSTGRES_PASSWORD=test -e POSTGRES_DB=qs_e2e \
-    -p 127.0.0.1:55433:5432 --tmpfs /var/lib/postgresql/data timescale/timescaledb:latest-pg16 > /dev/null
+    -p 127.0.0.1:55433:5432 --tmpfs /var/lib/postgresql/data timescale/timescaledb:2.32.1-pg16 > /dev/null
   docker exec qs-test-pg sh -c 'until pg_isready -q -U qs -d qs_e2e; do sleep 1; done; sleep 2; until pg_isready -q -U qs -d qs_e2e; do sleep 1; done; psql -U qs -d qs_e2e -qc "create database qs_gotest"' > /dev/null 2>&1
   echo "测试库起好了"
 fi

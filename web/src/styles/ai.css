@@ -211,7 +211,7 @@
   .wz-morebox { animation: none; }
 }
 
-/* 决策流、记录表的新行滑进来（D68），和委托列表同一条动画 */
+/* 决策流、记录表的新行滑进来，和委托列表同一条动画 */
 .dc-row.tl-enter, .ai-list tr.tl-enter, .fw-detail tr.tl-enter { animation: tl-in 520ms var(--ease-out); }
 .dc-row.tl-exit, .ai-list tr.tl-exit, .fw-detail tr.tl-exit { animation: tl-out 240ms var(--ease-in, ease-in) forwards; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .dc-row.tl-enter, .dc-row.tl-exit, .ai-list tr.tl-enter, .ai-list tr.tl-exit, .fw-detail tr.tl-enter, .fw-detail tr.tl-exit { animation: none; } }
@@ -243,7 +243,7 @@ button.ai-log { border: 0; background: none; padding: 0; font: inherit; font-siz
 .vr-th input::-webkit-outer-spin-button, .vr-th input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .vr-th input:focus { outline: none; box-shadow: inset 0 0 0 var(--hair) var(--t2); }
 
-/* 模拟和实盘对照（18 第 5.6 条） */
+/* 模拟和实盘对照 */
 .cmp { padding: 14px 16px 16px; border-bottom: var(--hair) solid var(--rule); }
 .cmp-h { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
 .cmp-h h3 { margin: 0; font-size: 13px; font-weight: 500; color: var(--t1); }
@@ -255,7 +255,7 @@ button.ai-log { border: 0; background: none; padding: 0; font: inherit; font-siz
 .cmp-wrap { overflow-x: auto; }
 .cmp-rows th:nth-child(n+3), .cmp-rows td:nth-child(n+3) { text-align: right; }
 
-/* 验证报告：回测一致性（18 第 5.5 条） */
+/* 验证报告：回测一致性 */
 .vr-bt { margin-top: 14px; padding-top: 12px; border-top: var(--hair) solid var(--rule); }
 .vr-bt-h { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 12px; line-height: 18px; }
 .vr-bt-h b { font-size: 13px; font-weight: 500; color: var(--t1); }

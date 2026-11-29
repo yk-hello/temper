@@ -1,6 +1,6 @@
-// Package notify 通知（模块 7）：站内通知中心和 Telegram，用户可以按事件逐项开关（D55、D85）。
-// 这里只报事实：强平预警、成交、到价。不发"趁热再来一单"这类诱导交易的内容（宪法、D16、D23）。
-// 手机推送和邮件要公网 HTTPS 和发信服务，排在"实盘和上云"（D85 第 1 条）。
+// Package notify 通知（模块 7）：站内通知中心和 Telegram，用户可以按事件逐项开关。
+// 这里只报事实：强平预警、成交、到价。不发"趁热再来一单"这类诱导交易的内容（宪法）。
+// 手机推送和邮件要公网 HTTPS 和发信服务，排在"实盘和上云"。
 package notify
 
 import (
@@ -33,21 +33,21 @@ const (
 	KFollow = "follow_stop"      // 跟随自动停止
 	KWhale  = "whale"            // 链上大户动作
 	KEcon   = "econ"             // 经济事件前一小时
-	KHigh   = "highlight"        // 高光时刻（D88）
-	KLogin  = "login_new"        // 用一个新设备登录了（18 第 6.2 条）
-	KRecon  = "live_recon"       // 交易所账户对账发现对不上（18 第 6.4 条）
-	KStrat  = "strategy_signal"  // 自己建的策略发了新的目标仓位：只提醒，不下单（18 第 8.4 条，D100 第 1 条）
-	KRecap  = "daily_recap"      // 每日复盘：昨天（UTC）这个账户的盈亏、手续费、成交（18 第 8.4 条）
-	KOff    = "strategy_offline" // 自己的或正在跟的策略 3 分钟没有心跳，以及恢复时（D117）
+	KHigh   = "highlight"        // 高光时刻
+	KLogin  = "login_new"        // 用一个新设备登录了
+	KRecon  = "live_recon"       // 交易所账户对账发现对不上
+	KStrat  = "strategy_signal"  // 自己建的策略发了新的目标仓位：只提醒，不下单
+	KRecap  = "daily_recap"      // 每日复盘：昨天（UTC）这个账户的盈亏、手续费、成交
+	KOff    = "strategy_offline" // 自己的或正在跟的策略 3 分钟没有心跳，以及恢复时
 )
 
 // Kinds 设置页的顺序。
 var Kinds = []string{KLiq, KMargin, KLock, KRecon, KLogin, KRecap, KOff, KStrat, KBot, KPrice, KRule, KHigh, KStop, KFill, KFollow, KWhale, KEcon}
 
-// 默认打开的（D85 第 4 条）。到价提醒是用户自己设的，到期提醒是 `01` 定的，也开着。
+// 默认打开的。到价提醒是用户自己设的，到期提醒是 `01` 定的，也开着。
 var defaultOn = map[string]bool{KLiq: true, KMargin: true, KLock: true, KRecon: true, KLogin: true, KRecap: true, KOff: true, KStrat: true, KBot: true, KPrice: true, KRule: true}
 
-// IsSafety 安全类通知（强平、保证金、纪律锁）：保护用户的钱，始终可以发 Telegram（D85 第 3 条；收费套餐已按 D90 取消）。
+// IsSafety 安全类通知（强平、保证金、纪律锁）：保护用户的钱，始终可以发 Telegram（收费套餐已按 取消）。
 func IsSafety(kind string) bool {
 	return kind == KLiq || kind == KMargin || kind == KLock || kind == KLogin || kind == KRecon
 }
@@ -56,8 +56,8 @@ func IsSafety(kind string) bool {
 type Pref struct {
 	Site bool `json:"site"`
 	TG   bool `json:"tg"`
-	WH   bool `json:"wh"`   // 对外 Webhook（18 第 6.3 条）
-	ML   bool `json:"mail"` // 邮件（18 第 8.2 条）：默认只开和钱、安全有关的几种
+	WH   bool `json:"wh"`   // 对外 Webhook
+	ML   bool `json:"mail"` // 邮件：默认只开和钱、安全有关的几种
 }
 
 // Mailer 发信（mailer.Config 实现了它）。
@@ -90,7 +90,7 @@ type Alert struct {
 }
 
 // MaxAlerts 每人最多几个还没触发的到价提醒。
-var MaxAlerts = 50 // 部署的人可以改：QS_LIMIT_PRICE_ALERTS（D103）
+var MaxAlerts = 50 // 部署的人可以改：QS_LIMIT_PRICE_ALERTS
 
 // Service 服务。
 type Service struct {
@@ -102,7 +102,7 @@ type Service struct {
 	Now         func() int64
 	TG          *Telegram
 	WH          *Webhooks
-	Mail        Mailer // 部署的人自己的发信邮箱（D100）；没配为空
+	Mail        Mailer // 部署的人自己的发信邮箱；没配为空
 
 	mailMu   sync.Mutex
 	mailSent map[int64][]int64       // user → 最近一小时发过的通知邮件时间（毫秒）
@@ -206,7 +206,7 @@ func (s *Service) prefOf(user int64, kind string) Pref {
 		return p
 	}
 	on := defaultOn[kind]
-	if kind == KHigh { // 高光默认只在站内（相册里也看得到），Telegram 自己打开（D88）
+	if kind == KHigh { // 高光默认只在站内（相册里也看得到），Telegram 自己打开
 		return Pref{Site: true}
 	}
 	return Pref{Site: on, TG: on, WH: on, ML: IsSafety(kind) || kind == KRecap || kind == KOff} // 每日复盘一天最多一封；策略掉线时人多半不在页面前，默认也发邮件
@@ -266,7 +266,7 @@ func (s *Service) mailOf(ctx context.Context, user int64) string {
 	if s.Pool.QueryRow(ctx, `select coalesce(email, ''), email_verified from users where id = $1`, user).Scan(&email, &ok) != nil || !ok {
 		return ""
 	}
-	if !strings.Contains(email, "@") { // 账户名不是邮箱（D113）：不发信
+	if !strings.Contains(email, "@") { // 账户名不是邮箱：不发信
 		return ""
 	}
 	return email
@@ -329,7 +329,7 @@ func (s *Service) save(ctx context.Context, user int64, kind string, params map[
 	_, _ = s.Pool.Exec(ctx, `delete from notifications where user_id = $1 and id not in (select id from notifications where user_id = $1 order by id desc limit 300)`, user)
 }
 
-// outText 发到站外（Telegram、Webhook）的那句话：按这个人的语言写，开头带上他设的防钓鱼码（18 第 6.2 条）。
+// outText 发到站外（Telegram、Webhook）的那句话：按这个人的语言写，开头带上他设的防钓鱼码。
 func (s *Service) outText(ctx context.Context, user int64, kind string, params map[string]string) string {
 	txt := Render(s.langOf(ctx, user), kind, params)
 	if s.Pool != nil {
@@ -696,7 +696,7 @@ func (s *Service) Routes(mux *http.ServeMux, users *auth.Service, last func(inst
 		s.unbindUser(q.Context(), u.ID)
 		wj(w, 200, map[string]bool{"ok": true})
 	})
-	// 对外 Webhook（18 第 6.3 条）
+	// 对外 Webhook
 	r("POST /api/notify/webhook", func(w http.ResponseWriter, q *http.Request, u *auth.User) {
 		var in struct {
 			URL    string `json:"url"`
@@ -751,7 +751,7 @@ func Render(lang, kind string, p map[string]string) string {
 	}
 	switch kind {
 	case KLogin:
-		if p["event"] == "tp_reset" { // 二级密码被重置（D107）
+		if p["event"] == "tp_reset" { // 二级密码被重置
 			if en {
 				return "Your security password was reset. Every device was signed out and your exchange accounts stopped opening new positions until you turn them on again. If this was not you, change your sign-in password now."
 			}
@@ -1016,7 +1016,7 @@ func stratText(en bool, p map[string]string) string {
 	return fmt.Sprintf("你的策略 %s 发了新目标：%s%s。%s平台只转达，没有替你下单。", p["strategy"], strings.Join(parts, "、"), more, why)
 }
 
-// offText 策略掉线、恢复（D117）。state = off / on，role = own（自己的，包括部署时配置的）/ follow（正在跟的），
+// offText 策略掉线、恢复。state = off / on，role = own（自己的，包括部署时配置的）/ follow（正在跟的），
 // mins = 离线时是"多久没有心跳"，恢复时是"中间离线了多久"（分钟）。
 func offText(en bool, p map[string]string) string {
 	m, _ := strconv.ParseInt(p["mins"], 10, 64)

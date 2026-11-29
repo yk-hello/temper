@@ -8,7 +8,7 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// 这台装的账号（D104 独立使用：没有角色，谁也管不了别人的账号）：账号列表、在"系统"页里添加账号、注册开关。
+// 这台装的账号（独立使用：没有角色，谁也管不了别人的账号）：账号列表、在"系统"页里添加账号、注册开关。
 
 // RegistrationOpen 登录页用：现在能不能自己注册。
 func (s *Service) RegistrationOpen(ctx context.Context) bool { return !s.regClosed(ctx) }
@@ -70,7 +70,7 @@ func (s *Service) UserByID(ctx context.Context, id int64) (*User, error) {
 
 // AddMember 在"系统"页里添加账号：账户名 + 初始密码（比如注册关着时给自己再开一个测试账号）。不发验证码，算已验证。
 func (s *Service) AddMember(ctx context.Context, email, pw, lang string) (*User, error) {
-	email, err := normName(email) // 账户名（D113）
+	email, err := normName(email) // 账户名
 	if err != nil {
 		return nil, err
 	}

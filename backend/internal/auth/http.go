@@ -62,7 +62,7 @@ func (s *Service) Routes(mux *http.ServeMux, gate *Gate) {
 			fn(w, r)
 		}
 	}
-	// 钱包登录、绑定钱包（siwe）D113 起关掉：用户"登录不用钱包和邮箱"，少一个没人用的入口
+	// 钱包登录、绑定钱包（siwe）关掉：用户"登录不用钱包和邮箱"，少一个没人用的入口
 	h("POST /api/auth/register", open(s.hRegister))
 	h("POST /api/auth/login", open(s.hLogin))
 	h("POST /api/auth/logout", open(s.hLogout))
@@ -102,7 +102,7 @@ func (s *Service) setSession(ctx context.Context, w http.ResponseWriter, r *http
 	if err != nil {
 		return err
 	}
-	// 新设备登录提醒（18 第 6.2 条）：这个设备 90 天里第一次来
+	// 新设备登录提醒：这个设备 90 天里第一次来
 	if ip := clientIP(r); s.noteLogin(ctx, u.ID, r.UserAgent(), ip) && s.OnNewDevice != nil {
 		s.OnNewDevice(u.ID, DeviceName(r.UserAgent()), ip)
 	}
@@ -136,7 +136,7 @@ func firstOf(a, b string) string {
 }
 
 func (s *Service) hRegister(w http.ResponseWriter, r *http.Request) {
-	var in struct{ Name, Email, Password, Lang string } // Email：老写法，当账户名用（D113）
+	var in struct{ Name, Email, Password, Lang string } // Email：老写法，当账户名用
 	if readJSON(w, r, &in) != nil {
 		writeErr(w, ErrBadRequest)
 		return
@@ -153,7 +153,7 @@ func (s *Service) hRegister(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Service) hLogin(w http.ResponseWriter, r *http.Request) {
-	var in struct{ Name, Email, Password string } // Email：老写法，当账户名用（D113）
+	var in struct{ Name, Email, Password string } // Email：老写法，当账户名用
 	if readJSON(w, r, &in) != nil {
 		writeErr(w, ErrBadRequest)
 		return

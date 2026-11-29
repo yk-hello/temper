@@ -27,7 +27,7 @@ func (fakeCrypt) Open(b []byte) (string, error) {
 	return strings.TrimPrefix(string(r), "box:"), nil
 }
 
-// 2026-11-15：系统设置（发信邮箱、Telegram、数据源密钥；AI 厂商 11-23 起单独一张表，见 aiproviders_test.go）在"系统"页填。登录的账号都能改（D104），要二级密码；
+// 2026-11-15：系统设置（发信邮箱、Telegram、数据源密钥；AI 厂商 11-23 起单独一张表，见 aiproviders_test.go）在"系统"页填。登录的账号都能改，要二级密码；
 // 密钥加密存、接口只给头尾几位；填错了拒；网页里填的优先，清掉回到配置文件的；改了哪一组就通知哪一组。
 func TestSystemSettings(t *testing.T) {
 	e := newEnv(t)
@@ -38,7 +38,7 @@ func TestSystemSettings(t *testing.T) {
 	owner := e.user("owner@example.com")
 	other := e.user("other@example.com")
 	if st, _ := other.do("GET", "/api/admin/settings", nil); st != 403 {
-		t.Fatalf("D113：只有所有者能看系统设置（里面是整套系统的密钥）：%d", st)
+		t.Fatalf("只有所有者能看系统设置（里面是整套系统的密钥）：%d", st)
 	}
 	if st, _ := e.client().do("GET", "/api/admin/settings", nil); st != 401 {
 		t.Fatalf("没登录不能看：%d", st)

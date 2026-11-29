@@ -9,7 +9,7 @@ export interface Prefs {
   unit: 'coin' | 'usdt'
   /** 键盘快捷键（B / S / Enter / Esc / H） */
   keys: boolean
-  /** 自己改过的快捷键（18 第 9.3 条）：没改的用默认 */
+  /** 自己改过的快捷键：没改的用默认 */
   hot: Partial<Record<HotId, string>>
   /** 涨跌颜色（3.26） */
   colorMode: 'green-up' | 'red-up'
@@ -19,9 +19,9 @@ export interface Prefs {
   numFmt: string
 }
 
-// ---------- 快捷键（18 第 9.3 条） ----------
+// ---------- 快捷键 ----------
 // 能改的是单个键的那几个。Enter 下单、Esc 关闭、Shift + Esc 全撤、Ctrl + K 搜索、Ctrl + Shift + H 不让改：
-// 这些是安全相关或者到处都在用的（D75：Esc 只用来关闭和取消，不会误撤单）。
+// 这些是安全相关或者到处都在用的（Esc 只用来关闭和取消，不会误撤单）。
 export type HotId = 'buy' | 'sell' | 'iv1' | 'iv5' | 'max' | 'privacy'
 export const HOT_DEFAULT: Record<HotId, string> = { buy: 'b', sell: 's', iv1: '1', iv5: '5', max: 'f', privacy: 'h' }
 export const HOT_IDS = Object.keys(HOT_DEFAULT) as HotId[]

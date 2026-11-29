@@ -224,7 +224,7 @@ func TestGridCycle(t *testing.T) {
 	}
 }
 
-// 跌破下限：不再买，持币等（D83）；涨回来接着做
+// 跌破下限：不再买，持币等；涨回来接着做
 func TestGridBelowRange(t *testing.T) {
 	sp := newFake("100", false)
 	m := mgr(sp, newFake("100", true))
@@ -284,7 +284,7 @@ func TestGridStopKeep(t *testing.T) {
 	}
 }
 
-// 同一账户同一个币只有一个引擎（D42）；手动单成交后机器人暂停，可以恢复（D83）
+// 同一账户同一个币只有一个引擎；手动单成交后机器人暂停，可以恢复
 func TestConflicts(t *testing.T) {
 	sp, pe := newFake("100", false), newFake("100", true)
 	m := mgr(sp, pe)
@@ -487,7 +487,7 @@ func TestDCARepeatAndStop(t *testing.T) {
 	}
 }
 
-// 抄底：没跌到不动；跌到才买第一笔（D83）
+// 抄底：没跌到不动；跌到才买第一笔
 func TestDip(t *testing.T) {
 	sp := newFake("100", false)
 	m := mgr(sp, newFake("100", true))
@@ -609,7 +609,7 @@ func TestGridDust(t *testing.T) {
 	_ = b
 }
 
-// 机器人数量上限：防滥用，写在配置里（D85 第 2 条）。停掉的不占名额。
+// 机器人数量上限：防滥用，写在配置里。停掉的不占名额。
 func TestBotLimit(t *testing.T) {
 	sp := newFake("100", false)
 	m := mgr(sp, newFake("100", true))

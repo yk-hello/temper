@@ -1,4 +1,4 @@
-// 模拟账户的资金和手续费完全自由（D103）：金额不限、随时加减、重置不要二级密码还能换金额、每个账户自己的手续费率；
+// 模拟账户的资金和手续费完全自由：金额不限、随时加减、重置不要二级密码还能换金额、每个账户自己的手续费率；
 // 改了费率以后下单真的按新费率收；加进来的钱不算盈利；重置后费率带过去；可以回到默认。手机宽度不横向滚动。
 // 会注册账号、下模拟单：只能对着测试环境跑。
 // 用法：node tools/e2e-paperfunds.mjs <截图目录> [http://127.0.0.1:4173]
@@ -163,7 +163,7 @@ await mp.waitForSelector('[data-funds-form]')
 await sleep(400)
 await mp.screenshot({ path: `${OUT}/pf-06-phone-funds.png` })
 
-// 删除模拟账户（D108）：先确认、删了列表少一个；只剩一个时没有删除按钮
+// 删除模拟账户：先确认、删了列表少一个；只剩一个时没有删除按钮
 await mp.close()
 const nBefore = (await list()).length
 const victim = (await list()).find((a) => a.id !== mine.id)

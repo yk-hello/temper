@@ -1,4 +1,4 @@
-// 图上点右键下单（18 第 6.5 条）：价位下面是"限价买入 / 跌到卖出"，上面是"限价卖出 / 涨到买入"，
+// 图上点右键下单：价位下面是"限价买入 / 跌到卖出"，上面是"限价卖出 / 涨到买入"，
 // 有仓位时多一项止盈或止损；下单的几项只填进下单区。会注册账号、下单：只能对着测试环境跑。
 // 用法：node tools/e2e-pricemenu.mjs <截图目录> [http://127.0.0.1:4173]
 import { chromium } from 'playwright'
@@ -101,7 +101,7 @@ ok(!!sl && Math.abs(Number(sl.trigger_px) - slPx) < 1, `止损设上了（${sl?.
 hit = await menuOn('above')
 ok(!!hit && await menu.locator('[data-pm="tp"]').count() === 1, '有多仓：现价上面是"止盈设在"')
 await p.keyboard.press('Escape')
-// 自动减仓排队（18 第 6.1 条）：持仓表强平价后面 4 格；悬停写明是什么，模拟盘是估的
+// 自动减仓排队：持仓表强平价后面 4 格；悬停写明是什么，模拟盘是估的
 const adl = p.locator('[data-adl]').first()
 await adl.waitFor({ timeout: 5000 }).catch(() => {})
 ok(await adl.count() === 1, `持仓表里有自动减仓排队（第 ${await adl.getAttribute('data-adl').catch(() => '?')} 档）`)

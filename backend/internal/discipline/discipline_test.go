@@ -238,7 +238,7 @@ func TestPerTradeByHand(t *testing.T) {
 	if !ok || rj.Code != "DISCIPLINE_RISK" || rj.Params["risk"] != "102" || rj.Params["limit"] != "100" {
 		t.Fatalf("应拒单并写明风险 102、上限 100：%+v", err)
 	}
-	// 没带止损不拦（D80）
+	// 没带止损不拦
 	if err := r.m.Guard(open(d("76000"), "10", "0")); err != nil {
 		t.Fatalf("没带止损不拦：%v", err)
 	}
@@ -319,7 +319,7 @@ func TestUnlockOncePerDay(t *testing.T) {
 	}
 }
 
-// 4.11 自己打开时基准重新定（关着期间的亏损不算）；锁定中不能关。关着的时候不查规则（D107 起登录不再自动打开）
+// 4.11 自己打开时基准重新定（关着期间的亏损不算）；锁定中不能关。关着的时候不查规则（登录不再自动打开）
 func TestEnabledAndLogin(t *testing.T) {
 	r := newRig(t, "10000")
 	if err := r.m.SetEnabled(1, false); err != nil {
@@ -424,7 +424,7 @@ func TestReplay(t *testing.T) {
 	}
 }
 
-// D107：新用户的纪律锁默认关着，登录也不会自动打开；老用户（没动过开关）保持原来的"开"
+// 新用户的纪律锁默认关着，登录也不会自动打开；老用户（没动过开关）保持原来的"开"
 func TestNewUserStartsOff(t *testing.T) {
 	r := newRig(t, "10000") // 用户 1 是"老用户"：没有任何开关记录
 	if !r.m.View(1).Enabled {
@@ -445,7 +445,7 @@ func TestNewUserStartsOff(t *testing.T) {
 	}
 }
 
-// D107：连亏只数亏得比"权益 × 门槛"多的单（默认 0.1%）；比它小的盈亏当没发生，不算一笔、也不打断
+// 连亏只数亏得比"权益 × 门槛"多的单（默认 0.1%）；比它小的盈亏当没发生，不算一笔、也不打断
 func TestSmallLossesDontCount(t *testing.T) {
 	r := newRig(t, "10000") // 门槛 10 USDT
 	close := func(net string) {
@@ -463,7 +463,7 @@ func TestSmallLossesDontCount(t *testing.T) {
 	r.wantFree()
 	close("-30")
 	r.wantLock(RuleStreak)
-	// 门槛设 0：每一笔都算（D107 以前的规则）
+	// 门槛设 0：每一笔都算（以前的规则）
 	r2 := newRig(t, "10000")
 	rules := Default()
 	rules.MinLoss = decimal.Zero

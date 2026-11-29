@@ -14,7 +14,7 @@ import (
 	"qs/internal/auth"
 )
 
-// API "系统"页的接口（以前叫管理后台）。D104：一台装的东西是一个人自己用的，登录的账号都能用，没有角色；
+// API "系统"页的接口（以前叫管理后台）。一台装的东西是一个人自己用的，登录的账号都能用，没有角色；
 // 不能管别的账号（改角色、停用、重置别人的密码这些都去掉了）。停机（往上调）不要二级密码：出事时要快。其余改动都要二级密码。
 type API struct {
 	S     *Store
@@ -74,7 +74,7 @@ func readJSON(w http.ResponseWriter, r *http.Request, v any) bool {
 	return true
 }
 
-// who 操作记录里写"谁做的"：账户名优先（D113 以后账号可以不绑邮箱，只认邮箱的话这一栏是空的）。
+// who 操作记录里写"谁做的"：账户名优先（以后账号可以不绑邮箱，只认邮箱的话这一栏是空的）。
 // 存在 admin_log.actor_email 这一列里（列名是老的，没改）。
 func who(u *auth.User) string {
 	return firstNonEmpty(u.Name, u.Email, u.Wallet)
@@ -100,7 +100,7 @@ func (a *API) Routes(mux *http.ServeMux) {
 			}
 			a.Users.Require(func(w http.ResponseWriter, r *http.Request) {
 				u := auth.UserFrom(r.Context())
-				// 只有所有者（这台第一个注册的账号）能进"系统"页（D113，11-24 用户："不然别人从外面或者随便登录一个账号就看到服务器上所有的账号了"）
+				// 只有所有者（这台第一个注册的账号）能进"系统"页（11-24 用户："不然别人从外面或者随便登录一个账号就看到服务器上所有的账号了"）
 				if u == nil || !u.Owner {
 					write(w, 403, map[string]string{"code": "FORBIDDEN"})
 					return
@@ -177,7 +177,7 @@ func (a *API) record(ctx context.Context, u *auth.User, action, target string, d
 
 func (a *API) addUser(w http.ResponseWriter, r *http.Request, u *auth.User) {
 	var in struct {
-		Name          string `json:"name"`  // 账户名（D113）
+		Name          string `json:"name"`  // 账户名
 		Email         string `json:"email"` // 老写法，当账户名用
 		Password      string `json:"password"`
 		Lang          string `json:"lang"`

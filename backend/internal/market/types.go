@@ -1,6 +1,6 @@
 // Package market 负责行情：从交易所接入、统一格式、合并后推给前端。
 //
-// 价格和数量一律保留交易所给的原始字符串，不转成浮点数（决策 D09）。
+// 价格和数量一律保留交易所给的原始字符串，不转成浮点数（决策 ）。
 package market
 
 import (
@@ -29,7 +29,7 @@ const (
 // Event 是各数据源统一后的行情更新。只填与 Kind 对应的字段。
 type Event struct {
 	Kind       EventKind
-	Instrument string // 平台统一代码，如 BTC-PERP（决策 D12）
+	Instrument string // 平台统一代码，如 BTC-PERP（决策 ）
 	Symbol     string // 交易所代码，如 BTCUSDT
 	Venue      string // 如 binance-usdm
 	Time       int64  // 交易所事件时间（毫秒）

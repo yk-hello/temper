@@ -534,7 +534,7 @@ func TestFutureIssuedRejected(t *testing.T) {
 	}
 }
 
-// 前向记录（D96）：每条消息带上一环的指纹；写库失败的不进链；改了中间一条后面全对不上
+// 前向记录：每条消息带上一环的指纹；写库失败的不进链；改了中间一条后面全对不上
 func TestForwardChain(t *testing.T) {
 	e := newEnv(t)
 	var got []Stored

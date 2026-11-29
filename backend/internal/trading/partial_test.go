@@ -46,7 +46,7 @@ func lastLiq(a *Account) *Notice {
 	return nil
 }
 
-// D103：大仓位刚过强平价时，先平掉"刚好够"的一部分，剩下的仓位还在、保证金够维持；
+// 大仓位刚过强平价时，先平掉"刚好够"的一部分，剩下的仓位还在、保证金够维持；
 // 清算费只按平掉的那部分收；平得再少一个最小单位就不够（数量是最小的）。
 func TestPartialLiquidationCross(t *testing.T) {
 	x := newEnv(t)

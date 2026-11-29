@@ -1,5 +1,5 @@
 import { locDec, numLocale } from './tz'
-// 显示用的数字格式化。注意：只用于展示，账本和下单从不用浮点数（D09）。
+// 显示用的数字格式化。注意：只用于展示，账本和下单从不用浮点数。
 
 export function priceDecimals(v: number): number {
   const a = Math.abs(v)

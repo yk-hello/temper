@@ -52,7 +52,7 @@ func (x *env) get(id int64) Algo {
 	return Algo{}
 }
 
-// 冰山单（18 第 9.5 条）：盘口上一次只挂一张，成交完挂下一张；最后一张带上零头；挂着的那张被撤了整单停下。
+// 冰山单：盘口上一次只挂一张，成交完挂下一张；最后一张带上零头；挂着的那张被撤了整单停下。
 func TestIceberg(t *testing.T) {
 	x := newEnv(t)
 	if _, err := x.m.StartIceberg(1, 1, "BTC-PERP", "buy", D("0.25"), D("59900"), 1, false); err == nil || codeOf(err) != "ALGO_ICE_COUNT" {
@@ -109,7 +109,7 @@ func TestIceberg(t *testing.T) {
 	}
 }
 
-// 按成交量比例（18 第 9.5 条）：市场成交多少，按比例跟着下；不够最小金额先攒着；超过限价的那段不跟；到时没下完就停。
+// 按成交量比例：市场成交多少，按比例跟着下；不够最小金额先攒着；超过限价的那段不跟；到时没下完就停。
 func TestPOV(t *testing.T) {
 	x := newEnv(t)
 	if _, err := x.m.StartPOV(1, 1, "BTC-PERP", "buy", D("0.3"), D("60"), 5, decimal.Zero, false); err == nil || codeOf(err) != "ALGO_POV_PCT" {

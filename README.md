@@ -116,6 +116,10 @@ The detailed guides are in Chinese for now, except the protocol:
 - When mail goes out from your own mailbox, recipients see your sender address; personal mailboxes such as Gmail can send a few hundred messages a day, so use a dedicated mail service for larger groups.
 - Please report security issues privately to the maintainers rather than in a public issue.
 
+## Acknowledgements
+
+Temper started from an idea by [TIMWUXIPA](https://github.com/TIMWUXIPA), who wanted a platform for running his own trading strategies and asked [yk-hello](https://github.com/yk-hello) to build it. He also covered the AI tool subscriptions used during development.
+
 ## License
 
 [Apache License 2.0](LICENSE): free to use, modify and redistribute, including commercially; keep the copyright notice and [NOTICE](NOTICE), and mark files you changed. Provided "as is" without warranty; no trademark rights are granted.

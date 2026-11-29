@@ -19,7 +19,7 @@ const time = (ms: number) => fmtTime(ms, { seconds: true })
 
 // ---------- 持仓 ----------
 
-/** 自动减仓排队（18 第 6.1 条）：4 格，亮得越多越先被交易所强制减仓（行情极端、穿仓的人多时才会发生） */
+/** 自动减仓排队：4 格，亮得越多越先被交易所强制减仓（行情极端、穿仓的人多时才会发生） */
 function Adl({ n, est }: { n: number; est: boolean }) {
   const t = useT()
   const tip = t(est ? 'adl.tipEst' : 'adl.tip', { n })
@@ -258,7 +258,7 @@ export function OpenOrders({ view, specs }: { view: AccountView; specs: Record<s
   const cancel = async (o: Order) => {
     try {
       await act('DELETE', `/api/trade/${view.id}/orders/${o.id}`)
-      // 撤错了 5 秒内能撤回（D38）；持仓上的止盈止损不算委托，在持仓那里重新设
+      // 撤错了 5 秒内能撤回；持仓上的止盈止损不算委托，在持仓那里重新设
       if (!isLiveId(view.id) && (o.type === 'limit' || o.type === 'cond_market' || o.type === 'cond_limit')) { // 实盘：交易所撤掉的单撤不回来
         toastAction(t('tr.canceled', { n: 1 }), t('undo.btn'), () => {
           act('POST', `/api/trade/${view.id}/orders/${o.id}/undo`, {}).then(() => toast(t('undo.done'))).catch((e) => toast(rejectText(e)))

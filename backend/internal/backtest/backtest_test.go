@@ -187,7 +187,7 @@ func TestParseLines(t *testing.T) {
 	}
 }
 
-// 18 第 5.5 条：目标仓位（qsig/1 的写法）。按当时权益 × 权重换算，反手先平再开，权重 0 全平
+// 目标仓位（qsig/1 的写法）。按当时权益 × 权重换算，反手先平再开，权重 0 全平
 func TestTargets(t *testing.T) {
 	src := fake{px: func(i int) float64 { return 60000 }}
 	sigs, err := ParseLines("2026-01-01 00:00,{\"instrument\":\"BTC-PERP\",\"weight\":0.5}\n2026-01-01 01:00,{\"instrument\":\"BTC-PERP\",\"weight\":-0.3}\n2026-01-01 02:00,{\"instrument\":\"BTC-PERP\",\"weight\":0}")

@@ -1,4 +1,4 @@
-// 账户页：通知开关、Telegram 绑定、到价提醒（模块 7，D85）。没有套餐（D90）。
+// 账户页：通知开关、Telegram 绑定、到价提醒（模块 7）。没有套餐。
 import { fmtPrice, numIn } from '../lib/format'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { errText, fmtTime, useT, type Key } from '../lib/i18n'
@@ -108,7 +108,7 @@ export function NotifySection({ Section }: { Section: Sec }) {
   )
 }
 
-/** 对外 Webhook（18 第 6.3 条）：填一个地址，勾选的事件 POST 一份 JSON 过去，带签名 */
+/** 对外 Webhook：填一个地址，勾选的事件 POST 一份 JSON 过去，带签名 */
 function WebhookRow({ hook, onChange }: { hook: WebhookState | null; onChange: () => void }) {
   const t = useT()
   const [editing, setEditing] = useState(false)
@@ -225,7 +225,7 @@ export function AlertsSection({ Section }: { Section: Sec }) {
   )
 }
 
-/** 条件提醒（18 第 10.4 条，D102）：选一个币，最多 4 个条件，全部满足或任一满足时提醒。规则只是数据，只提醒，不下单 */
+/** 条件提醒：选一个币，最多 4 个条件，全部满足或任一满足时提醒。规则只是数据，只提醒，不下单 */
 export function RulesSection({ Section }: { Section: Sec }) {
   const t = useT()
   const specs = useSpecs()

@@ -34,7 +34,7 @@ type API struct {
 	Rejects  func(user, acct int64) []Reject                                       // 纪律锁拒绝的下单
 	Review   *aireview.Service                                                     // AI 点评，没配 key 时不开
 	Path     func(ctx context.Context, inst string, from, to int64) ([]Pt, string) // 价格路径，第二个返回值是用的哪种数据
-	// 实盘账户（D89）：成交和资金费从交易所同步下来，复盘和模拟盘一样算。没接实盘时是 nil
+	// 实盘账户：成交和资金费从交易所同步下来，复盘和模拟盘一样算。没接实盘时是 nil
 	Live        Recorder
 	LiveAccount func(ctx context.Context, user, acct int64) (*auth.PaperAccount, bool)
 

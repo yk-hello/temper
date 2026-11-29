@@ -1,4 +1,4 @@
-// 交易机器人（D41、D83）。
+// 交易机器人。
 import { useEffect, useRef, useState } from 'react'
 import { api } from './session'
 import { toastNotice } from './privacy'

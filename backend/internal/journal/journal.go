@@ -155,7 +155,7 @@ func Build(closed, open []portfolio.Trade, stops []trading.StopRec, rejects []Re
 func originOf(legs []trading.Fill) string {
 	for _, l := range legs {
 		if strings.HasPrefix(l.Source, "bot:") {
-			return "bot" // 机器人的单不混进手动的统计（D83 第 9 条）
+			return "bot" // 机器人的单不混进手动的统计
 		}
 		if l.Source == "signal" {
 			return "signal"

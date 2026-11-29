@@ -1,4 +1,4 @@
-"""第三方许可证检查（D24、D98）：前端打进页面的 npm 包、后端编进程序的 Go 模块，许可证都要在允许的清单里。
+"""第三方许可证检查：前端打进页面的 npm 包、后端编进程序的 Go 模块，许可证都要在允许的清单里。
 
     python tools/dev/licenses.py            只检查：有不允许的就列出来，退出码 1
     python tools/dev/licenses.py --write    检查通过后重写 THIRD_PARTY.md
@@ -28,7 +28,7 @@ PATTERNS = [
 
 
 # 装了但不进成品的包（查过构建出来的页面里没有它们的代码）：Perspective 的构建工具 pro_self_extracting_wasm
-# 带进来的依赖（2026-11-14，D103 检查时查的：grep 构建产物找不到 leb128、buffer-pipe）。不算进第三方清单。
+# 带进来的依赖（2026-11-14，检查时查的：grep 构建产物找不到 leb128、buffer-pipe）。不算进第三方清单。
 NOT_SHIPPED = {
     "leb128": "Perspective 的构建工具 pro_self_extracting_wasm 的依赖，MPL-2.0，不进页面",
     "buffer-pipe": "同上（leb128 的依赖），MPL-2.0，不进页面",

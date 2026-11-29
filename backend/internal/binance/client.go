@@ -1,6 +1,6 @@
-// Package binance 币安 U 本位合约（USDⓈ-M）的 REST 客户端：签名、对时、错误码、用到的接口（D89：用户接自己的账号做实盘）。
+// Package binance 币安 U 本位合约（USDⓈ-M）的 REST 客户端：签名、对时、错误码、用到的接口（用户接自己的账号做实盘）。
 //
-// 只做下单、撤单、改单、查询和读权限。代码里没有任何提现、转账接口（D90 第 3 条）。
+// 只做下单、撤单、改单、查询和读权限。代码里没有任何提现、转账接口。
 // 条件单（止损、止盈）从 2025-12-09 起只能走 Algo 接口（/fapi/v1/algoOrder，参数叫 triggerPrice），老接口会报 -4120。
 // 接口和字段按币安官方文档（developers.binance.com，2026-11 读取）。测试用 fake_test.go 里的假服务器。
 package binance
@@ -261,7 +261,7 @@ func (c *Client) CommissionRate(ctx context.Context, symbol string) (*Commission
 	return &r, c.do(ctx, http.MethodGet, c.FAPI, "/fapi/v1/commissionRate", url.Values{"symbol": {symbol}}, true, false, &r)
 }
 
-// DualSide 账户是不是双向持仓模式。系统只支持单向（D83 第 8 条），双向的账户要先在币安改成单向。
+// DualSide 账户是不是双向持仓模式。系统只支持单向，双向的账户要先在币安改成单向。
 func (c *Client) DualSide(ctx context.Context) (bool, error) {
 	var r struct {
 		DualSidePosition bool `json:"dualSidePosition"`

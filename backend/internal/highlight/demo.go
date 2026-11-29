@@ -47,7 +47,7 @@ type Bar struct {
 	O, C float64
 }
 
-// PickDemo 演示模式：在录到盘口的分钟里，找连续 span 分钟价格走得最多的一段（D88 第 4 条）。
+// PickDemo 演示模式：在录到盘口的分钟里，找连续 span 分钟价格走得最多的一段。
 // recorded 是录到盘口的分钟（毫秒时刻），bars 是同一段时间的 1 分钟 K 线。
 // 这段行情是事后挑的，界面和视频上全程写"演示回放"。
 func PickDemo(inst string, recorded []int64, bars []Bar, span int) (*Demo, bool) {

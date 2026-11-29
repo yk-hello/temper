@@ -1,4 +1,4 @@
-// 管理后台（D89 第 5 条）走一遍：角色、全局停机两档（真的走下单路径）、注册方式、添加和停用用户、策略、操作记录。
+// 管理后台走一遍：角色、全局停机两档（真的走下单路径）、注册方式、添加和停用用户、策略、操作记录。
 // 第一个注册的人是所有者，所以要对着刚清空的测试库跑（tools/dev/regress.sh admin）。不要对着 8080。
 // 用法：node tools/e2e-admin.mjs <截图目录> [http://127.0.0.1:4173]
 import { chromium } from 'playwright'
@@ -46,7 +46,7 @@ const shot = (p, name, el) => (el ? p.locator(el).first().screenshot({ path: `${
 // 提示条是同一个元素换文字：等到出现想要的那句（不然会读到上一条）
 const toastLike = async (p, re) => (await until(async () => { const n = await p.locator('.toast').count(); const s = n ? await p.locator('.toast').last().innerText() : ''; return re.test(s) ? s : null }, 8000)) ?? ''
 
-// ---------- 两个账号：第一个是所有者（D113） ----------
+// ---------- 两个账号：第一个是所有者 ----------
 const o = await newPage()
 await register(o, `first${Date.now()}@example.com`, pw())
 await call(o, 'POST', '/api/me/trade-password', { new: TP })
@@ -58,7 +58,7 @@ await call(b, 'POST', '/api/me/trade-password', { new: TP })
 await call(b, 'POST', '/api/discipline/enabled', { on: false, trade_password: TP })
 const BA = (await call(b, 'GET', '/api/paper-accounts')).b.accounts[0].id
 
-// 只有所有者（第一个注册的账号）能进"系统"页（D113，11-24）：后注册的账号看不到全部账号、改不了全局设置
+// 只有所有者（第一个注册的账号）能进"系统"页（11-24）：后注册的账号看不到全部账号、改不了全局设置
 await b.goto(BASE + '/?page=account')
 await b.waitForSelector('.ac-in')
 ok(await b.locator('[data-admin-entry]').count() === 0 && await b.locator('[data-sys-entry]').count() === 0, '后注册的账号：账户页、顶栏都没有"系统"入口')
@@ -138,10 +138,10 @@ r = await call(b, 'POST', `/api/trade/${BA}/orders`, { instrument: INST, side: '
 ok(r.s === 200, `恢复后能开仓（${r.b?.status ?? r.b?.code}）`)
 
 // ---------- 注册方式、添加账号 ----------
-// 关注册：往安全的方向，不要二级密码（D107）
+// 关注册：往安全的方向，不要二级密码
 await o.locator('.ac-sec', { hasText: '注册方式' }).locator('.seg button', { hasText: '关闭' }).click()
 await ask.waitFor()
-ok(await ask.locator('input[type="password"]').count() === 0, '关注册不要二级密码（往安全的方向，D107）')
+ok(await ask.locator('input[type="password"]').count() === 0, '关注册不要二级密码（往安全的方向）')
 await shot(o, 'adm-02-ask', '.dlg')
 await ask.locator('[data-admin-ask-ok]').click()
 await until(async () => (await o.locator('[data-admin-ask]').count()) === 0)

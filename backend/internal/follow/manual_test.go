@@ -10,7 +10,7 @@ import (
 	"qs/internal/trading"
 )
 
-// 手动权限最高（12 的 4.1–4.8、D80）。
+// 手动权限最高（12 的 4.1–4.8）。
 
 func (x *env) notices(acct int64) []string {
 	v, err := x.eng.View(acct)

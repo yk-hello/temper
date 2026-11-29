@@ -15,7 +15,7 @@
 /* 账户 */
 .op-acct { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; }
 .op-acct-name { color: var(--t2); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* 账户名只是提醒（切换在顶栏，D73）：放不下时名字先省略，"管理"和杠杆不换行 */
+/* 账户名只是提醒（切换在顶栏）：放不下时名字先省略，"管理"和杠杆不换行 */
 .op-acct-name { flex: 0 1 auto; min-width: 24px; }
 .op-acct > .op-link, .op-acct .op-set, .op-acct .op-live { flex: none; white-space: nowrap; }
 .op-link { background: none; border: 0; padding: 0; color: var(--t3); font-size: 12px; }
@@ -239,7 +239,7 @@
 @keyframes op-reveal { from { opacity: 0; transform: translateY(-4px); } }
 .op-l .op-by, .op-l .op-pm { margin-left: auto; }
 .op-l .op-by .sel-btn, .op-l .op-pm .sel-btn { height: 20px; padding: 0 2px 0 6px; font-size: 11.5px; color: var(--t3); }
-/* GTD 有效多久（D103）：挤不下时换到下一行，靠右 */
+/* GTD 有效多久：挤不下时换到下一行，靠右 */
 .op-row:has(.op-gtd) { flex-wrap: wrap; row-gap: 6px; }
 .op-gtd { margin-left: auto; }
 .op-exec { justify-content: space-between; }
@@ -282,7 +282,7 @@
 
 .op-err { margin: 2px 0 6px; color: var(--red); font-size: 12px; line-height: 1.4; }
 
-/* 机器人（D83） */
+/* 机器人 */
 .bt-kinds { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; margin-bottom: 10px; box-shadow: inset 0 0 0 var(--hair) var(--rule-2); border-radius: var(--radius); padding: 2px; }
 .bt-kinds button { height: 26px; border: 0; background: transparent; color: var(--t2); font-size: 12px; border-radius: var(--radius); white-space: nowrap; }
 .bt-kinds button:hover { color: var(--t1); }
@@ -346,7 +346,7 @@
 .dom-own { position: absolute; right: 0; top: 0; color: var(--amber) !important; font-size: 11px !important; padding: 0 2px !important; }
 .dom-mid { height: 1px; background: var(--rule-2); margin: 2px 0; flex: none; }
 
-/* 交易所账户（D89）：账户名旁边一个小标记；确认框顶上一行写明会在交易所成交 */
+/* 交易所账户：账户名旁边一个小标记；确认框顶上一行写明会在交易所成交 */
 .op-live { flex: none; display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 2px; font-size: 11px; line-height: 1; letter-spacing: 0.02em; white-space: nowrap;
   color: var(--amber); box-shadow: inset 0 0 0 var(--hair) rgba(212, 164, 76, 0.55); background: rgba(212, 164, 76, 0.08); }
 .op-live.testnet, .op-live.fake { color: var(--t2); box-shadow: inset 0 0 0 var(--hair) var(--rule-2); background: transparent; }

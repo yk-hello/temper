@@ -1,4 +1,4 @@
-// 验证报告（D96 第 2 条，18 第 5.5 条）：只摆数字和门槛，门槛由看报告的人自己定（存在这台浏览器里）。
+// 验证报告：只摆数字和门槛，门槛由看报告的人自己定（存在这台浏览器里）。
 // 胜率不在门槛里：低胜率高盈亏比的策略也可以很好（docs/strategy-guide.md 第四节）。
 import { LIMITS } from '../../lib/limits'
 import { useState } from 'react'
@@ -104,7 +104,7 @@ export function VerifyReport({ strategy }: { strategy: string }) {
 interface Bt { initial: number; final: number; fees: number; stats: { trades: number }; outcomes: { ok: boolean }[] }
 const DAY = 86_400_000
 
-/** 回测一致性（18 第 5.5 条）：把策略收到的目标仓位原样拿去回测（同一套撮合代码），和前向的结果摆在一起。
+/** 回测一致性：把策略收到的目标仓位原样拿去回测（同一套撮合代码），和前向的结果摆在一起。
  *  回测按信号到达时刻市价成交，前向按信号里写的执行方式（挂单、限价），所以总会有差别；差得多说明成交方式对结果影响大。 */
 function Consistency({ strategy, fwd, fwdTrades, fwdFees }: { strategy: string; fwd: number; fwdTrades: number; fwdFees: number }) {
   const t = useT()
@@ -120,7 +120,7 @@ function Consistency({ strategy, fwd, fwdTrades, fwdFees }: { strategy: string; 
       if (!data.length) { setSt({ err: t('vr.bt.none') }); return }
       const to = Date.now()
       const first = Math.floor(Date.parse(data[0].split(',')[0]) / 60_000) * 60_000
-      const from = Math.max(first, to - (LIMITS.backtest_days - 1) * DAY) // 回测最多这么多天（部署的人可以改，D103）
+      const from = Math.max(first, to - (LIMITS.backtest_days - 1) * DAY) // 回测最多这么多天（部署的人可以改）
       const bt = await api<Bt>('POST', '/api/backtest', { lines, from, to, initial: '10000', leverage: 5, mode: 'cross' })
       setSt({ bt, n: data.length, cut: from > first })
     } catch (e) {

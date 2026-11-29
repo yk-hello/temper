@@ -19,7 +19,7 @@ import (
 	"time"
 )
 
-// 对外 Webhook（18 第 6.3 条）：每个人可以填一个地址，选中的事件 POST 一份 JSON 过去（自己的机器人、n8n、企业微信转发……）。
+// 对外 Webhook：每个人可以填一个地址，选中的事件 POST 一份 JSON 过去（自己的机器人、n8n、企业微信转发……）。
 // 每次都签名：X-QS-Signature = HMAC-SHA256(secret, 时间戳 + "." + 请求体)，收的一方能验证确实是这里发的。
 // 防止被拿来打内网（服务器可能在公网）：默认不发到本机、内网、链路本地地址（连接时按解析出来的地址检查，
 // 改 DNS 也绕不过）；也不跟随跳转。自己部署在内网、确实要发到内网的，设 QS_WEBHOOK_PRIVATE=1。
@@ -105,7 +105,7 @@ func sign(secret, ts string, body []byte) string {
 }
 
 // post 发一次，返回 HTTP 状态码（0 = 连不上）和错误说明。
-// shape 聊天软件的进站 Webhook 有自己的格式（18 第 8.5 条）：认得出是 Discord、Slack 的地址，就把那句话按它们的格式发
+// shape 聊天软件的进站 Webhook 有自己的格式：认得出是 Discord、Slack 的地址，就把那句话按它们的格式发
 // （照我们的 JSON 发过去对方会回 400）。别的地址照原样发。Discord 里不让文字触发 @everyone 这类提醒。
 func shape(rawURL string, body []byte) []byte {
 	u, err := url.Parse(rawURL)

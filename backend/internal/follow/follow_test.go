@@ -217,7 +217,7 @@ func TestAllocLimits(t *testing.T) {
 	wantCode(t, err, "NO_STRATEGY")
 }
 
-// 11-15 用户："我们不是无限的吗"：模拟资金不限额（D103）。接上 TopUp 后，分配的比模拟账户可用的多，差的部分自动加上，
+// 11-15 用户："我们不是无限的吗"：模拟资金不限额。接上 TopUp 后，分配的比模拟账户可用的多，差的部分自动加上，
 // 记成加钱（本金跟着变，不算赚的）；以后调大分配、多出来的比可用的多时也一样。
 func TestAllocTopsUpPaper(t *testing.T) {
 	x := newEnv(t)
@@ -328,7 +328,7 @@ func TestExecutionRecords(t *testing.T) {
 	}
 }
 
-// 3.7 多个用户随机排序（D15）
+// 3.7 多个用户随机排序
 func TestRandomOrder(t *testing.T) {
 	x := newEnv(t)
 	for i := int64(1); i <= 5; i++ {
@@ -838,7 +838,7 @@ func oldMinSpecs() map[string]*trading.Spec {
 	return m
 }
 
-// 18 第 6.6 条：跟随比例。0.5 倍：策略 0.5 → 你 0.25；单品种上限、改参数时不传比例保持原来的；超出范围拒绝
+// 跟随比例。0.5 倍：策略 0.5 → 你 0.25；单品种上限、改参数时不传比例保持原来的；超出范围拒绝
 func TestRatio(t *testing.T) {
 	x := newEnv(t)
 	_, err := x.m.Start(context.Background(), x.u, StartReq{Strategy: "s1", Alloc: D("1000"), Ratio: D("5"), Confirm: true})
@@ -870,7 +870,7 @@ func TestRatio(t *testing.T) {
 	}
 }
 
-// 18 第 5.8 条：以前自动建的"AI 跟随"账户还认，不会再建一个
+// 以前自动建的"AI 跟随"账户还认，不会再建一个
 func TestOldFollowAccountName(t *testing.T) {
 	x := newEnv(t)
 	old := x.acc.add(1, "AI 跟随")

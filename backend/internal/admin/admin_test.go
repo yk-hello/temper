@@ -127,7 +127,7 @@ func (c *client) do(method, path string, body any) (int, map[string]any) {
 
 func code(b map[string]any) string { s, _ := b["code"].(string); return s }
 
-// D104 独立使用 + D113（11-24）：只有所有者（这台第一个注册的账号）能进"系统"页，别的账号看不到全部账号、改不了全局设置；
+// 独立使用 + 只有所有者（这台第一个注册的账号）能进"系统"页，别的账号看不到全部账号、改不了全局设置；
 // 管别人账号的接口（改角色、停用、重置别人的二次验证和二级密码）都没有了；第一个账号以后默认不能自己注册。
 func TestEveryAccountIsEqual(t *testing.T) {
 	e := newEnv(t)

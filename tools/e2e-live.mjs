@@ -1,4 +1,4 @@
-// 交易所账户（D89）的检查：接入密钥 → 开启下单 → 每笔都要确认 → 仓位、撤单、复盘。
+// 交易所账户的检查：接入密钥 → 开启下单 → 每笔都要确认 → 仓位、撤单、复盘。
 // 只能对着开了假交易所（QS_LIVE_FAKE）的测试环境跑：会注册账号、下单（不要对着 8080）。
 //   node tools/e2e-live.mjs <截图目录> <网址>
 // 假交易所的密钥是测试值，和测试环境的 QS_LIVE_FAKE 一样（环境变量 QS_E2E_LIVE 可以换）。
@@ -99,7 +99,7 @@ await row.first().locator('button', { hasText: '去交易' }).click()
 await p.waitForSelector('.op-submit')
 await until(async () => (await p.locator('[data-live-badge]').count()) > 0)
 ok((await p.locator('[data-live-badge]').innerText()).includes('测试交易所'), '账户名旁边标明是交易所账户')
-ok(/测试交易所/.test(await p.locator('[data-sw]').innerText()) && /测试账户/.test(await p.locator('[data-sw]').innerText()), '顶栏写着当前是交易所账户（D73）')
+ok(/测试交易所/.test(await p.locator('[data-sw]').innerText()) && /测试账户/.test(await p.locator('[data-sw]').innerText()), '顶栏写着当前是交易所账户')
 ok(await p.locator('.op-acct-sel').count() === 0, '下单区不再有自己的账户下拉，全站只在顶栏切换')
 ok(await p.locator('[data-live-arm]').count() === 1 && await p.locator('.op-submit').isDisabled(), '没开启下单：说明原因，按钮不能点')
 ok(await p.locator('.op-algo-row').count() === 0, '实盘不显示分批、追价、TWAP')
@@ -160,7 +160,7 @@ ok(!!ct && (await p.locator('.toast-act').count()) === 0, `撤单提示没有"�
 ok(!!(await until(async () => !(await call(p, 'GET', `/api/trade/${LA}`)).b.orders.some((o) => o.id === lim.b.id))), '交易所上的限价单撤掉了')
 
 // TradingView 信号绑在交易所账户上：单子发到交易所
-// D107：地址里带着密钥，谁拿到谁就能往这个账户下单，所以绑交易所账户要二级密码
+// 地址里带着密钥，谁拿到谁就能往这个账户下单，所以绑交易所账户要二级密码
 ok((await call(p, 'POST', '/api/signal-hooks', { account: LA, name: 'tv', budget: '0' })).b.code === 'TRADE_PASSWORD_EMPTY', '绑交易所账户不填二级密码被拒')
 const hook = await call(p, 'POST', '/api/signal-hooks', { account: LA, name: 'tv', budget: '0', trade_password: TP })
 ok(hook.s === 200 && hook.b.token, '交易所账户能绑 TradingView 信号（要二级密码）')
@@ -206,7 +206,7 @@ const tblOver = await m.evaluate(() => { const w = document.querySelector('[data
 ok(tblOver >= 0 && tblOver <= 1, `手机宽度账户表格放得下，不用左右拖（多出 ${tblOver}px）`)
 await shot(m, 'lv-08-phone', '.ac-sec:has(h2:text("交易所账户"))')
 
-// ---------- 下单确认可以关（D96）：关要二级密码，关了以后下单不弹确认 ----------
+// ---------- 下单确认可以关：关要二级密码，关了以后下单不弹确认 ----------
 await p.goto(BASE + '/?page=account')
 await sec.waitFor()
 await sec.locator('[data-live-confirm-btn="on"]').click()
@@ -232,7 +232,7 @@ ok(!!(await until(async () => { const v = await call(p, 'GET', `/api/trade/${LA}
 await call(p, 'POST', `/api/trade/${LA}/close`, { instrument: INST })
 ok((await call(p, 'POST', `/api/live/accounts/${LA}/confirm`, { on: true })).s === 200, '恢复确认不用二级密码')
 
-// ---------- 顶栏切换账户（D73）：切到模拟不问；切到交易所账户弹一次确认；现货、机器人说明只能用模拟账户 ----------
+// ---------- 顶栏切换账户：切到模拟不问；切到交易所账户弹一次确认；现货、机器人说明只能用模拟账户 ----------
 await p.goto(BASE + '/?page=trade&i=' + INST)
 await p.waitForSelector('.op-submit')
 await until(async () => (await p.locator('[data-live-badge]').count()) > 0)
@@ -271,7 +271,7 @@ await p.locator(`[data-sw-item="${LA}"]`).click()
 await p.locator('[data-sw-ok]').click()
 await until(async () => (await p.locator('[data-live-badge]').count()) > 0)
 
-// ---------- 策略跟随驱动交易所账户（18 第 5.2 条）：向导里能选，真钱要二级密码 ----------
+// ---------- 策略跟随驱动交易所账户：向导里能选，真钱要二级密码 ----------
 await p.goto(BASE + '/?page=trade&i=' + INST)
 await p.locator('.bar-help-btn').click()
 await p.locator('.bar-help-pop button', { hasText: '跟随引导' }).click()
@@ -295,7 +295,7 @@ await startBtn.click()
 await p.waitForSelector('.wz-steps', { state: 'detached', timeout: 10000 })
 const fl = (await call(p, 'GET', '/api/follows')).b.follows
 ok(fl.length === 1 && fl[0].account === LA && fl[0].status === 'active', `跟随开在交易所账户上（${fl[0]?.account}）`)
-// 18 第 5.6 条：同一个策略再跟在模拟账户上，等两边都执行过同一条信号（示例策略 45 秒一条），策略页"我的跟随"里出对照
+// 同一个策略再跟在模拟账户上，等两边都执行过同一条信号（示例策略 45 秒一条），策略页"我的跟随"里出对照
 const pf = await call(p, 'POST', '/api/follows', { strategy: fl[0].strategy, alloc: '5000', confirm: true })
 ok(pf.s === 200 && pf.b.account < 1e12, `同一个策略再跟在模拟账户上（${pf.b?.account}）`)
 const common = await until(async () => {

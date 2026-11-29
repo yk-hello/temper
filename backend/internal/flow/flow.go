@@ -293,7 +293,7 @@ type Liq struct {
 	T          int64   `json:"t"`
 	Instrument string  `json:"instrument"`
 	Side       string  `json:"side"`            // long = 多单被强平，short = 空单被强平
-	Venue      string  `json:"venue,omitempty"` // binance | bybit | okx（18 第 10.2 条）
+	Venue      string  `json:"venue,omitempty"` // binance | bybit | okx
 	P          float64 `json:"p"`
 	Q          float64 `json:"q"`
 	USD        float64 `json:"usd"`

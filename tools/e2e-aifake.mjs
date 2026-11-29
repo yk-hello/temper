@@ -21,7 +21,7 @@ const srv = http.createServer((req, res) => {
     let j
     try { j = JSON.parse(body) } catch { return fail('不是 JSON') }
     if (!j.model || !(j.max_tokens > 0) || !j.system || !Array.isArray(j.messages) || !j.messages.length) return fail(`缺字段：${Object.keys(j).join(',')}`)
-    // 思考程度（D112）：厂商设的是"低"，要放在 output_config.effort 里；Claude 新模型不认 temperature
+    // 思考程度：厂商设的是"低"，要放在 output_config.effort 里；Claude 新模型不认 temperature
     if (j.output_config?.effort !== 'low') return fail(`思考程度没按设置传：${JSON.stringify(j.output_config ?? null)}`)
     if ('temperature' in j) return fail('带了 temperature')
     calls++

@@ -1,8 +1,8 @@
-// 交易页 v3（D38：按交易员的习惯布局；模块 2 加上下单）。
+// 交易页 v3（按交易员的习惯布局；模块 2 加上下单）。
 //   顶部一条：品种、最新价、涨跌、标记价、资金费和倒计时、24 小时高低和成交额
 //   中间：左边图表（K 线 / 阶梯线），中间盘口（卖上买下，点价格填进下单价），右边下单区
 //   底部：持仓、委托、历史委托、成交、资金费、AI 决策、AI 策略
-// 窄屏时盘口和下单区并入底部标签页；手机上全部纵向排列。整页任何尺寸都不滚动（D39）。
+// 窄屏时盘口和下单区并入底部标签页；手机上全部纵向排列。整页任何尺寸都不滚动。
 import { evLong, evVolOk, nextEvent, useEconEvents, type EconEvent } from '../lib/calendar'
 import { locDec, numLocale } from '../lib/tz'
 import { BRAND } from '../lib/brand'
@@ -22,6 +22,7 @@ import { useInd, useIndCfg, useShapes, type ToolKind } from '../lib/chartPrefs'
 import { DrawMenu, IndicatorMenu } from './trade/ChartTools'
 import { Scope, type OnchainOverlay, type SayPart, type TradeLine, type TradeMarker, type TradeOverlay, type ChainAction } from '../charts/Scope'
 import { Seg } from '../ui/Seg'
+import { useOverflowFade } from '../lib/overflow'
 import { HeatBody, HeatTools, useHeatFloor, useHeatLayers, useHeatSpan } from './HeatPanel'
 import { FlowBody } from './FlowPanel'
 import { useOIFlow } from '../lib/flow'
@@ -51,7 +52,7 @@ import '../styles/market.css'
 import '../styles/trade.css'
 import '../styles/account.css'
 
-// K 线周期（D59：和交易所一样按周期选；K 线宽度固定，拖动看历史，滚轮缩放）
+// K 线周期（和交易所一样按周期选；K 线宽度固定，拖动看历史，滚轮缩放）
 const IVS = [
   { value: '1s', ms: 1000 }, { value: '1m', ms: 60_000 }, { value: '5m', ms: 300_000 }, { value: '15m', ms: 900_000 },
   { value: '1h', ms: 3_600_000 }, { value: '4h', ms: 14_400_000 }, { value: '1d', ms: 86_400_000 },
@@ -66,7 +67,7 @@ type ChartMode = 'candle' | 'step' | 'heat' | 'flow'
 export default function Market() {
   const t = useT()
   const lang = useLang()
-  // 品种：网址里带的（从点阵点进来）优先，其次上次看的（D75 第 6 条）
+  // 品种：网址里带的（从点阵点进来）优先，其次上次看的
   const [selected, setSelectedRaw] = useState(() => {
     const u = new URLSearchParams(location.search).get('i')
     if (u) return u
@@ -120,7 +121,7 @@ export default function Market() {
   const ivWant = IVS.find((x) => x.value === ivKey)!
   const iv = mode === 'flow' && ivWant.ms < 60_000 ? IVS[1] : ivWant // 足迹图最短 1 分钟
   const { bars: candles, more } = useCandles(cur?.instrument, iv.value, cur) // 最后一根跟着 0.1 秒的实时价走
-  // 多图同屏（18 第 9.2 条）：宽屏、K 线模式才分格
+  // 多图同屏：宽屏、K 线模式才分格
   const grid = useGrid(spot, cur?.instrument, instruments)
   const gridOn = mode === 'candle' && !narrow && grid.n > 1
   const dec = cur ? priceDecimals(Number(cur.last)) : 1
@@ -137,11 +138,11 @@ export default function Market() {
 
   // 交易：当前模拟账户、账户全貌、品种规格
   const session = useSession()
-  // 合约交易可以用实盘账户（D89）；现货和机器人只在模拟账户上
+  // 合约交易可以用实盘账户；现货和机器人只在模拟账户上
   const { current: perpCur } = usePaperAccounts(true)
   const { current: paperCur } = usePaperAccounts()
   const current = spot ? paperCur : perpCur
-  // 顶栏选的是交易所账户：现货和机器人不悄悄换成模拟账户，说明一句、给切换按钮（D73）
+  // 顶栏选的是交易所账户：现货和机器人不悄悄换成模拟账户，说明一句、给切换按钮
   const paperOnly = (what: 'spot' | 'bot') => (perpCur?.live ? <PaperOnly what={what} current={perpCur} first={paperCur} /> : null)
   const { view } = useTradeAccount(session.state === 'in' && current ? current.id : null)
   const specs = useSpecs()
@@ -174,9 +175,9 @@ export default function Market() {
     return () => window.clearInterval(id)
   }, [specs, inst])
   const [cancelAll, setCancelAll] = useState(false)
-  const [priceMenu, setPriceMenu] = useState<MenuAt | null>(null) // 图上右键下单（18 第 6.5 条）
+  const [priceMenu, setPriceMenu] = useState<MenuAt | null>(null) // 图上右键下单
 
-  // 机器人：右边"下单 / 机器人"切换；设置时图上跟着画（D83 第 10 条）
+  // 机器人：右边"下单 / 机器人"切换；设置时图上跟着画
   const [sideTab, setSideTab] = useState<'order' | 'bot'>('order')
   const [botKind, setBotKind] = useState<BotKind>(spot ? 'spot_grid' : 'perp_grid')
   const [botForm, setBotForm] = useState<BotParams | null>(null)
@@ -202,7 +203,7 @@ export default function Market() {
     const amt = (s: string) => (priv ? '••••' : s)
     const lines: TradeLine[] = []
     const p = view.positions.find((x) => x.instrument === inst)
-    // 结果句（D72）：到哪个价、会发生什么、赚还是亏。方向词（涨到 / 跌到）由图表按现价判断
+    // 结果句：到哪个价、会发生什么、赚还是亏。方向词（涨到 / 跌到）由图表按现价判断
     const dirW = (up: boolean) => tr(up ? 'tl.s.up' : 'tl.s.down')
     const pxs = (v: number) => fmtPrice(String(v), pd)
     const money = (v: number) => (priv ? '••••' : locDec(Math.abs(v).toFixed(2)))
@@ -281,7 +282,7 @@ export default function Market() {
     return { ...tradeOverlay, lines: [...tradeOverlay.lines, ...live.map((a) => ({ id: `trail-${a.id}`, kind: 'sl' as const, price: Number(a.stop), label: tr('al.lineTrail', { cb: a.callback }), say: () => [{ t: tr('al.lineTrailSay', { px: fmtPrice(a.stop), cb: a.callback }) }] }))] }
   }, [tradeOverlay, algos, inst])
   const chartOverlay = useMemo<TradeOverlay | undefined>(() => withBot(tradeWithAlgo, sideTab === 'bot' ? botForm : null, sideTab === 'bot' ? botPlan : null, botKind, liveBot, setBotForm), [tradeWithAlgo, sideTab, botForm, botPlan, botKind, liveBot])
-  // 快捷键：B 买、S 卖（光标跳到数量），Shift + Esc 全撤（要确认）。Esc 只用来关闭和取消，不会误撤单（D75）
+  // 快捷键：B 买、S 卖（光标跳到数量），Shift + Esc 全撤（要确认）。Esc 只用来关闭和取消，不会误撤单
   const lastOne = useRef(0)
   const keyIv = useRef(pickIv)
   keyIv.current = pickIv
@@ -297,7 +298,7 @@ export default function Market() {
       if (numIn && e.key === 'Escape' && !e.shiftKey) { el.blur(); return }
       if (!getPrefs().keys) return // 交易偏好里关了快捷键
       if (el && !numIn && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return
-      // 买、卖的键可以自己改（18 第 9.3 条）；改成数字的话，在数字框里按它就是打字，不切换
+      // 买、卖的键可以自己改；改成数字的话，在数字框里按它就是打字，不切换
       const buy = hotKey('buy'), sell = hotKey('sell'), one = hotKey('iv1'), five = hotKey('iv5')
       const side = k === buy || k === sell
       if (numIn && !(side && /\p{L}/u.test(k)) && !cancelKey) return
@@ -471,11 +472,13 @@ function Strip({ inst, want, instruments, onSelect, now, watch, toggleWatch, spo
   useEffect(() => { setAct(0) }, [needle])
   // 顶部持仓量（2.28）
   const oi = usePollData<{ value: number }>(inst?.instrument ? `/api/market/oi?instrument=${inst.instrument}` : null, 5000)
-  // 从按钮长出来、缩回去（D68）；点别处或按 Esc 就关
+  // 从按钮长出来、缩回去；点别处或按 Esc 就关
   const [mounted, setMounted] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const menu = useRef<HTMLDivElement>(null)
   const anchor = useRef<Anchor | null>(null)
+  const ro = useRef<HTMLDivElement>(null)
+  useOverflowFade(ro, spot) // 手机上这排数字可以横着滑：右边渐隐，看得出后面还有
   useEffect(() => {
     if (open) {
       anchor.current = lastAnchor()
@@ -545,7 +548,7 @@ function Strip({ inst, want, instruments, onSelect, now, watch, toggleWatch, spo
           <span className={`num ${sign(inst?.change_24h_pct)}`}>{fmtPct(inst?.change_24h_pct)}</span>
         </div>
       </div>
-      <div className="mk-ro">
+      <div className="mk-ro" ref={ro}>
         {!spot && <Ro l={t('mk.mark')} h={t('hint.mark')} v={fmtPrice(inst?.mark)} />}
         {!spot && <Ro l={t('mk.funding')} h={t('hint.funding')} v={fmtFunding(inst?.funding_rate)} s={inst?.next_funding_time ? t('mk.fundingIn', { t: fmtCountdown(inst.next_funding_time, now) }) : undefined} />}
         <Ro l={t('mk.high')} h={t('hint.high')} v={fmtPrice(inst?.high_24h)} cls="mk-opt2" />
@@ -558,7 +561,7 @@ function Strip({ inst, want, instruments, onSelect, now, watch, toggleWatch, spo
   )
 }
 
-/** 顶栏风险条（D38）：权益、保证金占用、离强平最近的距离。悬停看明细。 */
+/** 顶栏风险条：权益、保证金占用、离强平最近的距离。悬停看明细。 */
 function RiskMeters({ view }: { view: AccountView }) {
   const t = useT()
   const equity = Number(view.equity)
@@ -601,7 +604,7 @@ function Ro({ l, v, s, cls, h }: { l: string; v: React.ReactNode; s?: string; cl
 
 /**
  * 点盘口价格：价格立刻填进下单区正在用的价格框（限价单的价格、条件单的触发价），光标立刻到数量框——
- * 交易员点完马上按回车，下出去的必须是刚点的价。"飞过去"只是视觉（D68 连续）：飞行期间框里的字先藏起来，落地时出现
+ * 交易员点完马上按回车，下出去的必须是刚点的价。"飞过去"只是视觉（连续）：飞行期间框里的字先藏起来，落地时出现
  */
 function pickPrice(e: React.PointerEvent<HTMLElement>, p: number, text: string, dec?: number) {
   if (e.button !== 0) return
@@ -669,7 +672,7 @@ const OB_CHROME = 24 + 38 + 8 // 表头、中间的现价行、上下留白
 /** 盘口：卖单在上（从高到低）、买单在下，中间是最新价和价差。横条长度 = 累计数量。 */
 function OrderBook({ book, inst, dec, qdec = 3, n, compact, onFit }: { book: BookFrame | null; inst?: InstrumentState; dec: number; qdec?: number; n?: number; compact?: boolean; onFit?: (rows: number) => void }) {
   const t = useT()
-  // 买卖档数相等、现价在中间：按盘口这块有多高算放得下几档，不够高就少显示几档，不能把买单切掉（D75）
+  // 买卖档数相等、现价在中间：按盘口这块有多高算放得下几档，不够高就少显示几档，不能把买单切掉
   const box = useRef<HTMLDivElement>(null)
   const [fit, setFit] = useState(12)
   const ready = !!book
@@ -721,7 +724,7 @@ function OrderBook({ book, inst, dec, qdec = 3, n, compact, onFit }: { book: Boo
   )
 }
 
-/** 标签上的数字：变了就跳一下（D68：下单成交后，告诉用户东西去了"持仓"还是"委托"） */
+/** 标签上的数字：变了就跳一下（下单成交后，告诉用户东西去了"持仓"还是"委托"） */
 function Counted({ text, n }: { text: string; n: number }) {
   const prev = useRef(n)
   const bump = useRef(0)
@@ -840,7 +843,7 @@ function LiqBanner({ view }: { view: AccountView }) {
           const loss = Number(n.loss ?? 0)
           const base = baseOf(n.instrument)
           const v = priv ? '••••' : fmtAmt(loss)
-          if (n.reason === 'partial') return <b key={n.seq}>{t('liq.bannerPartial', { inst: base, q: n.qty, v })} </b> // 部分强平（D103）：剩下的仓位还在
+          if (n.reason === 'partial') return <b key={n.seq}>{t('liq.bannerPartial', { inst: base, q: n.qty, v })} </b> // 部分强平：剩下的仓位还在
           return <b key={n.seq}>{loss > 0 ? (n.instrument ? t('liq.banner', { inst: base, v }) : t('liq.bannerAll', { v })) : t('liq.bannerNoLoss', { inst: base })} </b>
         })}
         {t('liq.more')}
@@ -941,7 +944,7 @@ function SpotTabs({ narrow, book, trade, watch, view, acct, signedIn, onPick, bo
   )
 }
 
-/** 图上面一行结论：机器人现在怎么样（D82：结论写在图上面） */
+/** 图上面一行结论：机器人现在怎么样（结论写在图上面） */
 function BotRead({ b }: { b: Bot }) {
   const t = useT()
   const priv = usePrivate()

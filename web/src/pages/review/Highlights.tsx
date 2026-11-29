@@ -1,4 +1,4 @@
-// 生涯档案（D91）：每笔平仓按保证金的回报够门槛，就记一张卡片。卡片是这笔交易自己的 K 线，从开仓到平仓。
+// 生涯档案：每笔平仓按保证金的回报够门槛，就记一张卡片。卡片是这笔交易自己的 K 线，从开仓到平仓。
 // 每张可以生成视频、保存图片、删除。门槛在这里改。"看示例"用录到的一段行情生成，全程写"演示"。
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { drawCard, loadFilmFonts, type FilmText, type FilmTrade } from '../../charts/film'

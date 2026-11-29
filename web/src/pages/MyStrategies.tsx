@@ -1,5 +1,5 @@
-// 我的策略（D96 第 2 条）：自己建 qsig/1 策略、拿密钥（只显示一次）、换密钥、吊销、下载前向记录。
-// 我们不提供策略（D96 第 3 条）：这里只是把你自己的策略接进来的入口。
+// 我的策略：自己建 qsig/1 策略、拿密钥（只显示一次）、换密钥、吊销、下载前向记录。
+// 我们不提供策略：这里只是把你自己的策略接进来的入口。
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useT, errText, fmtTime } from '../lib/i18n'
 import { api, ApiError, type User } from '../lib/session'
@@ -25,7 +25,7 @@ export function MyStrategies({ user, Section }: { user: User; Section: SectionT 
   // 从别处点"去接入"过来（?page=account&sec=strategies）：滚到这一节
   const self = useRef<HTMLDivElement>(null)
   useEffect(() => { if (data && new URLSearchParams(location.search).get('sec') === 'strategies') self.current?.scrollIntoView({ block: 'start' }) }, [!!data]) // eslint-disable-line react-hooks/exhaustive-deps
-  // 新建不要二级密码（D107：新策略没人跟随，碰不到钱）；换密钥、吊销要（换掉你正在跟随的策略的密钥，就能借它下单）
+  // 新建不要二级密码（新策略没人跟随，碰不到钱）；换密钥、吊销要（换掉你正在跟随的策略的密钥，就能借它下单）
   const can = !!data?.enabled && user.has_trade_password
   return (
     <Section title={t('mys.title')} hint={t('mys.hint')}>

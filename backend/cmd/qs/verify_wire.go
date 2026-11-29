@@ -17,7 +17,7 @@ import (
 	"qs/internal/verify"
 )
 
-// verifyRoutes 策略的验证报告（D96 第 2 条，18 第 5.5 条）：GET /api/strategies/{id}/report。
+// verifyRoutes 策略的验证报告：GET /api/strategies/{id}/report。
 // 价格用 1 小时收盘价（币安一次最多 1500 根，约 62 天；更早的部分对照组算不了，报告里写明）。
 // 同一个策略 60 秒内重复打开用缓存，不反复去币安取数。
 func verifyRoutes(mux *http.ServeMux, users *auth.Service, getStore func() *store.Store, lookupPF func(string) *portfolio.Portfolio,
@@ -104,7 +104,7 @@ func verifyRoutes(mux *http.ServeMux, users *auth.Service, getStore func() *stor
 		mu.Unlock()
 		_, _ = w.Write(out)
 	}))
-	// 回测一致性（18 第 5.5 条）：策略收到的目标仓位导出成回测的信号表（每行"时间,{instrument, weight}"），
+	// 回测一致性：策略收到的目标仓位导出成回测的信号表（每行"时间,{instrument, weight}"），
 	// 回测页或验证报告拿去回测，和前向的结果对照。和前向记录一样，登录就能看（策略的公开验证材料）。
 	mux.HandleFunc("GET /api/strategies/{id}/signal-table", users.Require(func(w http.ResponseWriter, r *http.Request) {
 		id := r.PathValue("id")

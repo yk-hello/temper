@@ -1,4 +1,4 @@
-// 通知（模块 7，D85）：站内通知、开关、到价提醒、Telegram 绑定。
+// 通知（模块 7）：站内通知、开关、到价提醒、Telegram 绑定。
 import { useEffect, useState } from 'react'
 import { evLong } from './calendar'
 import { acctName, tr, type Key } from './i18n'
@@ -9,9 +9,9 @@ import { api } from './session'
 
 export interface NoticeItem { id: number; kind: string; params: Record<string, string> | null; t: number; read: boolean }
 export interface PrefRow { kind: string; site: boolean; tg: boolean; wh: boolean; mail: boolean; tg_ok: boolean }
-/** 邮件（18 第 8.2 条）：这个部署配了发信邮箱才有。to 是验证过的邮箱，空 = 还没验证 */
+/** 邮件：这个部署配了发信邮箱才有。to 是验证过的邮箱，空 = 还没验证 */
 export interface MailState { to: string; email: string }
-/** 对外 Webhook（18 第 6.3 条）：地址和最后一次发送的结果 */
+/** 对外 Webhook：地址和最后一次发送的结果 */
 export interface WebhookState { url: string; last_at: number; last_status: number; last_err?: string }
 export interface TgState { enabled: boolean; linked: boolean; bot: string }
 export interface PriceAlert { id: number; instrument: string; px: number; up: boolean; created: number }
@@ -40,7 +40,7 @@ export function noticeText(n: NoticeItem): string {
         : tr('nt.liqWarn', { coin, px: px(p.px), dist: p.dist })
     case 'margin_high': return tr('nt.margin', { acct, ratio: p.ratio })
     case 'discipline_lock': return tr('nt.lock', { acct })
-    case 'login_new': return p.event === 'tp_reset' ? tr('nt.tpReset') : tr('nt.login', { device: p.device ?? '', ip: p.ip ? tr('nt.loginIp', { ip: p.ip }) : '' }) // 二级密码被重置也是这一类（D107）
+    case 'login_new': return p.event === 'tp_reset' ? tr('nt.tpReset') : tr('nt.login', { device: p.device ?? '', ip: p.ip ? tr('nt.loginIp', { ip: p.ip }) : '' }) // 二级密码被重置也是这一类
     case 'live_recon': return reconText(p, coin)
     case 'strategy_signal': return stratText(p)
     case 'strategy_offline': return tr(`nt.${p.state === 'on' ? 'on' : 'off'}.${p.role === 'follow' ? 'follow' : 'own'}` as Key, { strategy: p.strategy ?? '', d: durText(Number(p.mins)) })
@@ -63,7 +63,7 @@ const px = (v?: string) => (v && Number.isFinite(Number(v)) ? fmtPrice(v) : v ??
 const amt = (v: string) => { const n = Number(v); return Number.isFinite(n) ? Math.abs(n).toLocaleString(numLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : v }
 const signed = (v?: string) => { const n = Number(v); if (!v || !Number.isFinite(n)) return v ?? ''; const s = amt(v); return (Number(s.replace(/[^\d]/g, '')) === 0 ? '' : n > 0 ? '+' : '−') + s }
 
-/** 交易所账户对账发现对不上（18 第 6.4 条，后端 live/recon.go） */
+/** 交易所账户对账发现对不上（后端 live/recon.go） */
 function reconText(p: Record<string, string>, coin: string): string {
   const account = p.account ?? ''
   const trade = tr(p.side === 'buy' ? 'nt.bought' : 'nt.sold', { coin, qty: p.qty, px: px(p.px) })
@@ -84,7 +84,7 @@ function reconText(p: Record<string, string>, coin: string): string {
   }
 }
 
-/** 分钟数写成"2 小时 5 分钟""3 天 4 小时"（和后端 notify.minsText 一样，D117） */
+/** 分钟数写成"2 小时 5 分钟""3 天 4 小时"（和后端 notify.minsText 一样） */
 function durText(mins: number): string {
   const all = Math.max(1, Number.isFinite(mins) ? Math.floor(mins) : 1)
   const d = Math.floor(all / 1440), h = Math.floor((all % 1440) / 60), m = all % 60
@@ -93,7 +93,7 @@ function durText(mins: number): string {
   return tr('nt.dur.m', { m })
 }
 
-/** 自己的策略发了新的目标仓位（18 第 8.4 条）：平台只转达。targets = "品种:权重:信心,…" */
+/** 自己的策略发了新的目标仓位：平台只转达。targets = "品种:权重:信心,…" */
 function stratText(p: Record<string, string>): string {
   const parts = (p.targets ?? '').split(',').filter(Boolean).map((x) => {
     const [inst, w, conf] = x.split(':')
@@ -120,7 +120,7 @@ export function useNotices(on: boolean) {
       const top = r.items[0]?.id ?? 0
       if (lastId) {
         for (const n of [...r.items].reverse()) {
-          const offline = n.kind === 'strategy_offline' && n.params?.state !== 'on' // 策略掉线也弹出来（D117），恢复的不弹
+          const offline = n.kind === 'strategy_offline' && n.params?.state !== 'on' // 策略掉线也弹出来，恢复的不弹
           if (n.id > lastId && (isSafety(n.kind) || offline || n.kind === 'price_alert' || n.kind === 'rule_alert')) toastNotice(noticeText(n))
           if (n.id > lastId && n.kind === 'highlight') window.dispatchEvent(new CustomEvent('qs:highlight', { detail: n.params ?? {} }))
         }
@@ -149,7 +149,7 @@ export const delWebhook = () => api('DELETE', '/api/notify/webhook')
 export const testWebhook = () => api<{ status: number; error: string }>('POST', '/api/notify/webhook/test')
 export const linkTelegram = () => api<{ url: string }>('POST', '/api/notify/telegram/link')
 export const unlinkTelegram = () => api('POST', '/api/notify/telegram/unlink')
-// ---------- 自定义提醒条件（18 第 10.4 条，后端 notify/rules.go） ----------
+// ---------- 自定义提醒条件（后端 notify/rules.go） ----------
 
 export type RuleField = 'px' | 'chg5m' | 'chg1h' | 'chg24h' | 'funding' | 'oi1h' | 'oi24h' | 'rv'
 export const RULE_FIELDS: RuleField[] = ['px', 'chg5m', 'chg1h', 'chg24h', 'funding', 'oi1h', 'oi24h', 'rv']

@@ -1,4 +1,4 @@
-// Package buildinfo 这一份程序的版本（D119）。
+// Package buildinfo 这一份程序的版本。
 //
 // 版本号写在同目录的 VERSION 文件里，发布时由 tools/dev/release.sh 改：发布那一次是 "0.1.0"，
 // 发布完马上改成 "0.1.0+dev"，表示"0.1.0 之后、还没发布的代码"。

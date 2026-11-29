@@ -6,10 +6,10 @@ import (
 	"qs/internal/auth"
 )
 
-// LiveRule 交易所账户（真钱）能跟哪些策略（D99）。返回拒绝的代码，空 = 可以：
+// LiveRule 交易所账户（真钱）能跟哪些策略。返回拒绝的代码，空 = 可以：
 //   - 自己建的策略：可以
 //   - 部署时在配置里写的策略：算部署的人（所有者）的，只有所有者可以
-//   - 别人的策略：不行，只能跟到模拟账户——别人的信号直接操作自己的真钱账户就是带单（D90 不做）
+//   - 别人的策略：不行，只能跟到模拟账户——别人的信号直接操作自己的真钱账户就是带单（不做）
 //   - 内置示例策略（随机信号）：开着示例时可以接币安模拟交易和测试用的交易所，不能接真钱账户
 type LiveRule struct {
 	DemoID   string                                              // 内置示例策略的编号
@@ -41,7 +41,7 @@ func (r LiveRule) Check(ctx context.Context, u *auth.User, acct int64, id string
 		return ""
 	}
 	if r.Reserved != nil && r.Reserved(id) {
-		return "" // 部署时在配置里写的策略：这台是部署的人自己用的（D104），他的账号都能接
+		return "" // 部署时在配置里写的策略：这台是部署的人自己用的，他的账号都能接
 	}
 	if r.Owner == nil {
 		return codeNotOwn

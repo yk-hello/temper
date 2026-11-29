@@ -41,9 +41,9 @@ const register = async (p) => {
   await p.goto(BASE + '/?page=login')
   const r = await call(p, 'POST', '/api/auth/register', { email, password })
   if (r.s >= 300) throw new Error('注册失败 ' + JSON.stringify(r))
-  // D107：新用户的纪律锁默认关着；这个脚本测纪律锁，自己打开（打开不要二级密码）
+  // 新用户的纪律锁默认关着；这个脚本测纪律锁，自己打开（打开不要二级密码）
   const d0 = (await call(p, 'GET', '/api/discipline')).b
-  ok(d0.enabled === false, '新用户的纪律锁默认关着（D107）')
+  ok(d0.enabled === false, '新用户的纪律锁默认关着')
   ok((await call(p, 'POST', '/api/discipline/enabled', { on: true })).b.enabled === true, '打开不要二级密码')
   return { email, password }
 }
@@ -88,7 +88,7 @@ await p.waitForSelector('.rk-main', { timeout: 10000 })
 {
   const { v, a } = await until(async () => { const d = await discOf(p, A); return d.a ? d : null })
   ok(v.enabled === true, '默认开启')
-  ok(Number(v.rules.daily_loss) === 0.05 && Number(v.rules.per_trade) === 0.01 && Number(v.rules.max_drawdown) === 0.15 && Number(v.rules.peak_r) === 3 && Number(v.rules.stop_r) === 1 && v.rules.loss_streak === 3 && v.rules.cooldown_min === 30, '默认规则和 D80 一样')
+  ok(Number(v.rules.daily_loss) === 0.05 && Number(v.rules.per_trade) === 0.01 && Number(v.rules.max_drawdown) === 0.15 && Number(v.rules.peak_r) === 3 && Number(v.rules.stop_r) === 1 && v.rules.loss_streak === 3 && v.rules.cooldown_min === 30, '默认规则和 一样')
   ok(!a.lock, '开始没有锁定')
   ok(/没有持仓/.test(await p.locator('.rk-f .rk-none').innerText()) && await p.locator('.rk-main[data-empty]').count() === 1, '没有持仓时写没有持仓')
 }
@@ -162,7 +162,7 @@ const qty = (Math.floor((30000 / px0) * 1000) / 1000).toFixed(3) // 名义价值
 
 // 4.13、4.18 单日亏损锁定：把价格打下去
 {
-  const lim = await call(p, 'POST', `/api/trade/${A}/orders`, { instrument: 'BTC-PERP', side: 'buy', type: 'limit', tif: 'GTC', price: String(Math.round(px0 * 0.98)), qty: '0.01' }) // BTC 价格上下限 ±3%（D92）
+  const lim = await call(p, 'POST', `/api/trade/${A}/orders`, { instrument: 'BTC-PERP', side: 'buy', type: 'limit', tif: 'GTC', price: String(Math.round(px0 * 0.98)), qty: '0.01' }) // BTC 价格上下限 ±3%
   ok(lim.s === 200, `先挂一张开仓单（${lim.s} ${lim.b?.code ?? ''}）`)
   await inject(p, 'BTC-PERP', px0 * 0.975)
   const got = await until(async () => { const d = await discOf(p, A); return d.a?.lock ? d : null }, 10000)
@@ -253,7 +253,7 @@ await call(q, 'POST', '/api/me/trade-password', { new: pwB })
   await call(q, 'POST', '/api/auth/logout', {})
   const li = await call(q, 'POST', '/api/auth/login', { email: credB.email, password: credB.password })
   ok(li.s === 200, '重新登录')
-  ok((await call(q, 'GET', '/api/discipline')).b.enabled === false, '登录不会自动打开：关了就一直关着（D107）')
+  ok((await call(q, 'GET', '/api/discipline')).b.enabled === false, '登录不会自动打开：关了就一直关着')
   await call(q, 'POST', '/api/discipline/enabled', { on: true })
   // 规则对话框
   await q.goto(BASE + '/?page=risk')

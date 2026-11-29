@@ -251,7 +251,7 @@ await p.waitForTimeout(600)
 const openT = (await call('GET', `/api/journal/a/${B}/trades`)).b.trades.find((x) => !x.close_time)
 ok(open.s === 200 && !!openT && (await call('POST', `/api/journal/a/${B}/trades/${openT.id}/review`)).b.code === 'TRADE_OPEN', '没平的交易不点评')
 
-// ---------- 没有套餐和试用（D90）----------
+// ---------- 没有套餐和试用----------
 ok((await call('GET', '/api/me/plan')).s === 404, '套餐接口没有了')
 await p.goto(`${BASE}/?page=account`)
 await p.waitForSelector('.ac-title', { timeout: 8000 })

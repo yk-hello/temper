@@ -1,4 +1,4 @@
-// backtest 命令行回测：用模拟盘同一个撮合引擎，按币安的历史 1 分钟 K 线和资金费跑一份信号表（D95）。
+// backtest 命令行回测：用模拟盘同一个撮合引擎，按币安的历史 1 分钟 K 线和资金费跑一份信号表。
 //
 //	go run ./cmd/backtest -signals signals.csv -from 2026-10-01 -to 2026-10-08
 //

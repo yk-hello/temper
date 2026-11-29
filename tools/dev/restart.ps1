@@ -19,7 +19,7 @@ $qsig = Secret 'qsig-e2e.secret' { 'e2e-key:' + (-join ((RandBytes 16) | ForEach
 $env:DATABASE_URL = 'postgres://qs:test@127.0.0.1:55433/qs_e2e?sslmode=disable'
 $env:QSIG_KEYS = $qsig
 $env:QS_MASTER_KEY = $master
-# 本机假交易所（D93）：实盘的检查脚本对着它跑，不连币安
+# 本机假交易所：实盘的检查脚本对着它跑，不连币安
 $env:QS_LIVE_FAKE = 'e2efakekey-0123456789abcd:e2efakesecret-0123456789abcd'
 # Telegram、AI 都指到本机一个不存在的端口：检查脚本自己起假服务
 $env:TELEGRAM_BOT_TOKEN = 'test-token-e2e'; $env:TELEGRAM_BASE = 'http://127.0.0.1:18999'
@@ -28,13 +28,13 @@ $env:MARKET_SOURCE = 'sim'; $env:HYPERLIQUID = '0'; $env:ONCHAIN = 'sim'
 $env:HTTP_ADDR = ':18000'; $env:AUTH_DEV = '1'; $env:DEMO_STRATEGY = '1'; $env:QS_SIGNUP = 'open'
 # 对外 Webhook 的检查脚本在本机起一个接收端：测试环境允许发到本机
 $env:QS_WEBHOOK_PRIVATE = '1'
-# 发信（D100）：发到本机 2525 端口。e2e-mail.mjs 跑的时候在那里起一个收信的，别的时候没人收、发不出去只记日志。
+# 发信：发到本机 2525 端口。e2e-mail.mjs 跑的时候在那里起一个收信的，别的时候没人收、发不出去只记日志。
 # 开发模式照样开着（AUTH_DEV=1），别的检查脚本还是从页面上拿验证码
 $env:SMTP_HOST = '127.0.0.1'; $env:SMTP_PORT = '2525'; $env:SMTP_USER = ''; $env:SMTP_PASSWORD = ''; $env:MAIL_FROM = 'qs-test@example.com'
-# 新闻（18 第 8.6 条）：去本机 2526 端口取。e2e-news.mjs 跑的时候在那里起假的 RSS 和 X 接口，别的时候取不到、只记日志
+# 新闻：去本机 2526 端口取。e2e-news.mjs 跑的时候在那里起假的 RSS 和 X 接口，别的时候取不到、只记日志
 $env:NEWS_FEEDS = 'http://127.0.0.1:2526/rss.xml,http://127.0.0.1:2526/atom.xml'
 $env:X_BEARER_TOKEN = 'test-x-e2e'; $env:X_API_BASE = 'http://127.0.0.1:2526'; $env:X_ACCOUNTS = 'exchange_notice'
-# 交易所公告（18 第 10.2 条）：Bybit、OKX 的公告接口也指到同一个本机假服务
+# 交易所公告：Bybit、OKX 的公告接口也指到同一个本机假服务
 $env:NEWS_NOTICE_BASE = 'http://127.0.0.1:2526'
 
 Start-Process -FilePath (Join-Path $W 'qs-run.exe') -WorkingDirectory $W -WindowStyle Hidden `

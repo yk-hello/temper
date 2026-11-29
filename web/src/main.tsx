@@ -8,7 +8,7 @@ if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIn
   if (vp && !/maximum-scale/.test(vp.getAttribute('content') ?? '')) vp.setAttribute('content', `${vp.getAttribute('content')}, maximum-scale=1`)
 }
 import { createRoot } from 'react-dom/client'
-// 字体自托管（全部 SIL OFL 1.1，可商用；决策 D21、D24）。
+// 字体自托管（全部 SIL OFL 1.1，可商用；决策 ）。
 // Noto Sans SC 就是思源黑体；按字符分片，浏览器只下载页面实际用到的那几片。
 import '@fontsource-variable/geist'
 import '@fontsource-variable/geist-mono'
@@ -28,7 +28,7 @@ installPrivacyHotkey()
 installTips()
 void refreshSession()
 
-// 可安装应用（18 第 6.7 条）：只在正式构建里注册；后台脚本只管"连不上时显示说明页"，不缓存任何东西
+// 可安装应用：只在正式构建里注册；后台脚本只管"连不上时显示说明页"，不缓存任何东西
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => { void navigator.serviceWorker.register('/sw.js').catch(() => undefined) })
 }
@@ -82,13 +82,13 @@ function Follower() {
   return inn ? <WizardHost /> : null
 }
 
-/** 新高光：顶部亮一条（D91） */
+/** 新高光：顶部亮一条 */
 function HighlightBar() {
   const s = useSession()
   return s.state === 'in' ? <HighlightToast /> : null
 }
 
-/** 没登录先看到落地页；已登录直接进上次用的交易账户（D75 第 6、20 条） */
+/** 没登录先看到落地页；已登录直接进上次用的交易账户 */
 function Home() {
   const s = useSession()
   if (s.state === 'loading') return null
@@ -116,7 +116,7 @@ function Page() {
   }
 }
 
-loadLimits() // 部署的人改的上限（D103）
+loadLimits() // 部署的人改的上限
 {
   const w = window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }
   if (w.requestIdleCallback) w.requestIdleCallback(preload, { timeout: 4000 })

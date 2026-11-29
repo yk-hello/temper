@@ -1,5 +1,5 @@
 // Package auth 是用户和账户（验收标准模块 1）：邮箱登录、钱包登录（SIWE）、会话、二级密码、模拟账户。
-// 错误只返回错误码，界面文字由前端按语言翻译（D49）。
+// 错误只返回错误码，界面文字由前端按语言翻译。
 package auth
 
 import (
@@ -37,7 +37,7 @@ const (
 	maxNonces       = 100000
 )
 
-// 部署的人可以改的上限（D103"不够开源"那一条：环境变量 QS_LIMIT_*，见 main.go 的 applyLimits）。
+// 部署的人可以改的上限（"不够开源"那一条：环境变量 QS_LIMIT_*，见 main.go 的 applyLimits）。
 var (
 	MaxPaperAccounts = 10 // 每人最多几个模拟账户
 	SignupPerIPHour  = 10 // 同一来源一小时最多注册几个账号（小团队在同一个出口后面时可以调大）
@@ -47,15 +47,15 @@ var dummyHash, _ = HashPassword("timing-equalizer")
 
 type User struct {
 	ID            int64  `json:"id"`
-	Name          string `json:"name,omitempty"`  // 账户名（D113）：登录用
-	Owner         bool   `json:"owner"`           // 所有者：这台第一个注册的账号，只有他能进"系统"页（D113）
-	Email         string `json:"email,omitempty"` // 绑定的邮箱：找回密码、收提醒（D113 起不用来登录）
+	Name          string `json:"name,omitempty"`  // 账户名：登录用
+	Owner         bool   `json:"owner"`           // 所有者：这台第一个注册的账号，只有他能进"系统"页
+	Email         string `json:"email,omitempty"` // 绑定的邮箱：找回密码、收提醒（不用来登录）
 	EmailVerified bool   `json:"email_verified"`
 	Wallet        string `json:"wallet,omitempty"`
 	Lang          string `json:"lang"`
 	HasTradePw    bool   `json:"has_trade_password"`
 	HasPassword   bool   `json:"has_password"`
-	TwoFA         bool   `json:"two_fa"`     // 开了二次验证（18 第 6.2 条）
+	TwoFA         bool   `json:"two_fa"`     // 开了二次验证
 	AntiPhish     string `json:"anti_phish"` // 防钓鱼码：Telegram 和 Webhook 的通知里带上，用来认出真的通知
 	passwordHash  string
 	tradePwHash   string
@@ -67,7 +67,7 @@ type PaperAccount struct {
 	Name      string    `json:"name"`
 	Initial   string    `json:"initial"`
 	CreatedAt time.Time `json:"created_at"`
-	TakerFee  string    `json:"taker_fee,omitempty"` // 列表里才填（交易引擎给的），D103
+	TakerFee  string    `json:"taker_fee,omitempty"` // 列表里才填（交易引擎给的）
 	MakerFee  string    `json:"maker_fee,omitempty"`
 	CustomFee bool      `json:"custom_fee,omitempty"`
 }
@@ -81,21 +81,21 @@ type Service struct {
 	// DevAuto = true 时不看 DevMode，跟着有没有发信邮箱走（管理后台配上邮箱马上关，清掉马上开）
 	DevMode bool
 	DevAuto bool
-	// Mail 发信（部署的人自己的邮箱，D100）。没配时为空：注册的验证码发不出去，忘记密码不能用
+	// Mail 发信（部署的人自己的邮箱）。没配时为空：注册的验证码发不出去，忘记密码不能用
 	Mail Mailer
-	// OnNewUser 新建了用户（注册、钱包第一次登录、"系统"页添加）：纪律锁按新用户的默认（关着，D107）
+	// OnNewUser 新建了用户（注册、钱包第一次登录、"系统"页添加）：纪律锁按新用户的默认（关着）
 	OnNewUser func(userID int64)
 	// OnPaperAccount 新建或重置模拟账户时回调（交易引擎据此开户）
 	OnPaperAccount func(userID, accountID int64, initial string)
 	// OnPaperArchive 模拟账户被重置（归档）时回调：交易引擎撤掉它的挂单、停止撮合
 	OnPaperArchive func(userID, accountID int64)
-	// OnPaperReset 重置建好新账户后回调：交易引擎把旧账户自己设的手续费率带过去（D103）
+	// OnPaperReset 重置建好新账户后回调：交易引擎把旧账户自己设的手续费率带过去
 	OnPaperReset func(oldID, newID int64)
-	// PaperFees 列表里显示每个账户现在的手续费率（交易引擎给，D103）
+	// PaperFees 列表里显示每个账户现在的手续费率（交易引擎给）
 	PaperFees func(accountID int64) (taker, maker string, custom bool)
-	// OnUserDelete 删除账户时回调：把这些模拟账户的交易、跟随、纪律、复盘记录都删掉（D83）
+	// OnUserDelete 删除账户时回调：把这些模拟账户的交易、跟随、纪律、复盘记录都删掉
 	OnUserDelete func(ctx context.Context, userID int64, accountIDs []int64) error
-	// OnTradePwReset 用登录密码重置了二级密码（D107）：交易所账户回到"未开启"、发提醒
+	// OnTradePwReset 用登录密码重置了二级密码：交易所账户回到"未开启"、发提醒
 	OnTradePwReset func(userID int64)
 	// OnNewDevice 用一个 90 天里没用过的设备登录了（发提醒）
 	OnNewDevice func(user int64, device, ip string)
@@ -201,11 +201,11 @@ create table if not exists paper_accounts (
 create index if not exists paper_accounts_user on paper_accounts (user_id) where archived_at is null;
 -- 排序位置：重置出来的新账户沿用旧账户的位置，列表顺序不跳
 alter table paper_accounts add column if not exists sort_key bigint;
--- 小团队的角色和停用（D89 第 5 条）。已有的库：最早注册的人成为所有者
+-- 小团队的角色和停用。已有的库：最早注册的人成为所有者
 alter table users add column if not exists role text not null default 'member';
 alter table users add column if not exists disabled_at timestamptz;
-update users set disabled_at = null where disabled_at is not null; -- D104：没有停用了，以前停用的放开
--- 账户名（D113）：登录只用账户名 + 密码；邮箱改成在账户页绑定，用来找回密码、收提醒
+update users set disabled_at = null where disabled_at is not null; -- 没有停用了，以前停用的放开
+-- 账户名：登录只用账户名 + 密码；邮箱改成在账户页绑定，用来找回密码、收提醒
 alter table users add column if not exists name text;
 create unique index if not exists users_name on users (name);
 `
@@ -259,7 +259,7 @@ var (
 	ErrBusy            = e(429, "BUSY")
 	ErrSameAsLogin     = e(400, "SAME_AS_LOGIN")
 	ErrRegClosed       = e(403, "REGISTRATION_CLOSED")
-	ErrLastPaper       = e(400, "LAST_PAPER_ACCOUNT") // 删到只剩一个模拟账户时不让删（D108）
+	ErrLastPaper       = e(400, "LAST_PAPER_ACCOUNT") // 删到只剩一个模拟账户时不让删
 )
 
 // ---------- 失败锁定 ----------
@@ -329,7 +329,7 @@ func normEmail(s string) (string, error) {
 	return s, nil
 }
 
-// normName 账户名（D113，11-24，用户："登录不用钱包和邮箱，自定义账户名和密码就行""去设置页再绑定邮箱，重置密码和发送其他东西"）：
+// normName 账户名（11-24，用户："登录不用钱包和邮箱，自定义账户名和密码就行""去设置页再绑定邮箱，重置密码和发送其他东西"）：
 // 2–64 个字，不能有空格，不分大小写。存在 users.name；邮箱是另一回事（账户页绑定）。
 func normName(s string) (string, error) {
 	s = strings.ToLower(strings.TrimSpace(s))
@@ -353,7 +353,7 @@ func normLang(l string) string {
 	return "zh"
 }
 
-// Register 注册：账户名 + 密码，建用户、送一个模拟账户（D113）。不要邮箱、不发验证码；邮箱以后在账户页绑定。
+// Register 注册：账户名 + 密码，建用户、送一个模拟账户。不要邮箱、不发验证码；邮箱以后在账户页绑定。
 func (s *Service) Register(ctx context.Context, name, pw, lang string) (*User, string, error) {
 	name, err := normName(name)
 	if err != nil {
@@ -400,7 +400,7 @@ func defaultPaperName(lang string, n int) string {
 }
 
 // issueCode 生成 6 位邮箱验证码。开发模式下打印到日志并返回（界面会标明"开发模式"）。
-// newUser 新建了用户：通知纪律锁（新用户默认关着，D107）
+// newUser 新建了用户：通知纪律锁（新用户默认关着）
 func (s *Service) newUser(id int64) {
 	if s.OnNewUser != nil {
 		s.OnNewUser(id)
@@ -456,7 +456,7 @@ func (s *Service) VerifyEmail(ctx context.Context, userID int64, code string) er
 }
 
 func (s *Service) Login(ctx context.Context, email, pw string) (*User, error) {
-	email, err := normName(email) // 账户名（D113）；变量名沿用 email，锁定计数的键不变
+	email, err := normName(email) // 账户名；变量名沿用 email，锁定计数的键不变
 	if err != nil {
 		return nil, ErrBadLogin
 	}
@@ -577,7 +577,7 @@ func (s *Service) BindWallet(ctx context.Context, u *User, msg, sig, host string
 	return nil
 }
 
-// BindEmail 在账户页绑定邮箱（D113）：用来找回密码、收提醒。已经有登录密码的不用再填；配了发信邮箱就发验证码。
+// BindEmail 在账户页绑定邮箱：用来找回密码、收提醒。已经有登录密码的不用再填；配了发信邮箱就发验证码。
 func (s *Service) BindEmail(ctx context.Context, u *User, email, pw string) (string, error) {
 	email, err := normEmail(email)
 	if err != nil {
@@ -604,7 +604,7 @@ func (s *Service) BindEmail(ctx context.Context, u *User, email, pw string) (str
 func (s *Service) Unbind(ctx context.Context, u *User, kind string) error {
 	switch kind {
 	case "email":
-		if u.Name != "" { // 有账户名（D113）：邮箱只是找回密码、收提醒用，去掉就行，登录不受影响
+		if u.Name != "" { // 有账户名：邮箱只是找回密码、收提醒用，去掉就行，登录不受影响
 			_, err := s.Pool.Exec(ctx, `update users set email = null, email_verified = false where id = $1`, u.ID)
 			return err
 		}
@@ -706,7 +706,7 @@ func (s *Service) ChangePassword(ctx context.Context, u *User, oldPw, newPw, kee
 	return err
 }
 
-// DeleteUser 删除账户：要二级密码。账户和模拟盘记录一起删，删了找不回来（1.14、D83）。
+// DeleteUser 删除账户：要二级密码。账户和模拟盘记录一起删，删了找不回来（1.14）。
 func (s *Service) DeleteUser(ctx context.Context, u *User, tradePw string) error {
 	if err := s.CheckTradePassword(u, tradePw); err != nil {
 		return err
@@ -828,7 +828,7 @@ func (s *Service) NewPaper(ctx context.Context, u *User, name string) (*PaperAcc
 	return s.NewPaperSized(ctx, u, name, InitialPaper)
 }
 
-// ParseInitial 模拟资金不限额度（D103，改 D75 第 8 条的三档；用户原话"完全自由"）：大于 0 就行，最多 8 位小数。
+// ParseInitial 模拟资金不限额度（改 第 8 条的三档；用户原话"完全自由"）：大于 0 就行，最多 8 位小数。
 // "10,000" 这种带逗号的也认。
 func ParseInitial(s string) (string, error) {
 	d, err := decimal.NewFromString(strings.ReplaceAll(strings.TrimSpace(s), ",", ""))
@@ -838,7 +838,7 @@ func ParseInitial(s string) (string, error) {
 	return d.Round(8).String(), nil
 }
 
-// AddPaperPrincipal 模拟账户加减资金后，本金跟着变（交易引擎已经记过账，这里只同步列表和复盘用的本金，D103）。
+// AddPaperPrincipal 模拟账户加减资金后，本金跟着变（交易引擎已经记过账，这里只同步列表和复盘用的本金）。
 func (s *Service) AddPaperPrincipal(ctx context.Context, accountID int64, amount decimal.Decimal) error {
 	_, err := s.Pool.Exec(ctx, `update paper_accounts set initial = initial + $1 where id = $2 and archived_at is null`, amount.String(), accountID)
 	return err
@@ -877,7 +877,7 @@ func (s *Service) RenamePaper(ctx context.Context, u *User, id int64, name strin
 }
 
 // ResetPaper 一键重置：旧账户归档保留（历史不删），新建同名账户。
-// 不再要二级密码（D103，用户原话"不再限制额度和重置，完全自由"）：模拟盘的钱不是真钱，历史也不删，用不着拦。
+// 不再要二级密码（用户原话"不再限制额度和重置，完全自由"）：模拟盘的钱不是真钱，历史也不删，用不着拦。
 // initial 为空 = 还是原来的本金；填了 = 换成这个金额。
 func (s *Service) ResetPaper(ctx context.Context, u *User, id int64, initial string) (*PaperAccount, error) {
 	if initial != "" {
@@ -910,8 +910,8 @@ func (s *Service) ResetPaper(ctx context.Context, u *User, id int64, initial str
 	return a, err
 }
 
-// DeletePaper 删除模拟账户（D108，用户 11-17 同意）：和重置一样归档（上面的机器人、跟随停掉，挂单撤掉），
-// 只是不再新建，列表里就没有了；至少留一个。不要二级密码：只碰模拟盘（D107 第 5 条）。
+// DeletePaper 删除模拟账户（用户 11-17 同意）：和重置一样归档（上面的机器人、跟随停掉，挂单撤掉），
+// 只是不再新建，列表里就没有了；至少留一个。不要二级密码：只碰模拟盘。
 func (s *Service) DeletePaper(ctx context.Context, u *User, id int64) error {
 	var n int
 	if err := s.Pool.QueryRow(ctx, `select count(*) from paper_accounts where user_id = $1 and archived_at is null`, u.ID).Scan(&n); err != nil {

@@ -86,7 +86,7 @@ const (
 	maxSkew       = 30 * time.Second
 	maxValidAhead = 5 * time.Minute
 	ratePerMin    = 30
-	OfflineAfter  = 180 * time.Second // 超过这么久没有心跳（发出的信号也算）判定离线；策略页和掉线提醒用同一条线（D117）
+	OfflineAfter  = 180 * time.Second // 超过这么久没有心跳（发出的信号也算）判定离线；策略页和掉线提醒用同一条线
 	weightLimit   = 2
 )
 
@@ -366,7 +366,7 @@ type Stored struct {
 	Body                               []byte
 	Hash                               [32]byte
 	Reply                              []byte
-	// 前向记录（D96 第 2 条）：每个策略的消息串成一条链，每条带上一条的指纹，改了中间任何一条后面全对不上
+	// 前向记录：每个策略的消息串成一条链，每条带上一条的指纹，改了中间任何一条后面全对不上
 	Prev, Chain string
 }
 

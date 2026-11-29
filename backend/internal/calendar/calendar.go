@@ -1,11 +1,11 @@
 // Package calendar 经济事件（可视化 A）：议息、CPI 这类大事插在 K 线上，附上过去 12 次同类事件后 BTC 一小时的平均振幅。
 //
-// 数据源只用官方的（D56）：
+// 数据源只用官方的：
 //   - 美联储议息：日期写在下面，对照 federalreserve.gov/monetarypolicy/fomccalendars.htm 核对过（2026-11-07）
 //   - 经济分析局（BEA）的日历文件：PCE（个人收入和支出）、GDP，每 6 小时取一次
-//   - 劳工统计局（BLS）：CPI、非农、PPI。它拒绝脚本访问，不绕过（D56）。内置日程：这个目录的 bls.ics（到 2026 年底）
+//   - 劳工统计局（BLS）：CPI、非农、PPI。它拒绝脚本访问，不绕过。内置日程：这个目录的 bls.ics（到 2026 年底）
 //     加 sources.go 的 blsMore（到 2027 年底）。
-//   - FRED（可选，部署的人的免费密钥）：上面这些全自动更新，见 sources.go（D102）。
+//   - FRED（可选，部署的人的免费密钥）：上面这些全自动更新，见 sources.go。
 package calendar
 
 import (

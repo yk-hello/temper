@@ -69,7 +69,7 @@ ok((await page.locator('.op-unit button[aria-pressed="true"]').innerText()) === 
 await page.locator('.op-tif .sel-btn').click()
 const tifs = await page.locator('.sel-pop .sel-l').allInnerTexts()
 const hints = await page.locator('.sel-pop .sel-h').allInnerTexts()
-ok(tifs.length === 5 && hints.length === 5 && hints.every((x) => x.length >= 8), `有效方式：自己的下拉框，5 种（含有效到 GTD，D103）都有中文名和一句说明（${tifs.join(' / ')}）`)
+ok(tifs.length === 5 && hints.length === 5 && hints.every((x) => x.length >= 8), `有效方式：自己的下拉框，5 种（含有效到 GTD）都有中文名和一句说明（${tifs.join(' / ')}）`)
 await page.screenshot({ path: `${OUT}/ui-01-tif.png` })
 await page.keyboard.press('ArrowDown')
 await page.keyboard.press('ArrowDown')
@@ -105,7 +105,7 @@ await page.getByText('只减仓', { exact: true }).click()
 
 // 拒单原因显示在下单区
 await page.locator('.op .seg button', { hasText: '市价' }).click()
-await page.getByLabel('数量', { exact: true }).fill('0.0004') // BTC 0.001 已经超过最小名义 50 USDT（D92），用不到一个最小单位的数量
+await page.getByLabel('数量', { exact: true }).fill('0.0004') // BTC 0.001 已经超过最小名义 50 USDT，用不到一个最小单位的数量
 await page.waitForTimeout(700)
 ok(/0\.001|最小/.test(await msg()), `数量太小：下单区直接说明最小多少（${await msg()}）`)
 
@@ -453,7 +453,7 @@ await c2.addInitScript(() => localStorage.setItem('qs.wizardSeen', '1'))
   ok(await page.locator('.mk-menu').count() === 0 && await page.locator('.dlg-back').count() === 0, '品种下拉：按 Esc 就关，不弹别的')
 }
 
-// ---------- 用价格注入造爆仓（D75）：逐仓最高杠杆开多，把价格打穿强平价，看界面怎么提示 ----------
+// ---------- 用价格注入造爆仓：逐仓最高杠杆开多，把价格打穿强平价，看界面怎么提示 ----------
 {
   const c3 = await browser.newContext({ viewport: { width: 1536, height: 730 }, deviceScaleFactor: 1.25, locale: 'zh-CN' })
 await c3.addInitScript(() => localStorage.setItem('qs.wizardSeen', '1'))

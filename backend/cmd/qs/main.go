@@ -77,7 +77,7 @@ func main() {
 	binance.Default = &binance.Guard{Log: log}
 	http.DefaultTransport = binance.Default
 	cfg := config.Load()
-	applyLimits(log) // 部署的人改的上限（QS_LIMIT_*，D103）
+	applyLimits(log) // 部署的人改的上限（QS_LIMIT_*）
 	log.Info("starting", "brand", cfg.BrandName, "market_source", cfg.MarketSource, "symbols", cfg.Symbols, "hyperliquid", cfg.Hyperliquid)
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -141,7 +141,7 @@ func main() {
 	if simSrc, ok := src.(*market.Sim); ok {
 		go flows.RunSim(ctx, instruments, func(i string) float64 { p, _ := simSrc.Price(strings.TrimSuffix(i, "-PERP") + "USDT"); return p })
 	} else if !strings.EqualFold(os.Getenv("LIQ_FEEDS"), "off") {
-		// Bybit、OKX 的全量强平（D102）：币安每个币每秒只推最大的一笔
+		// Bybit、OKX 的全量强平：币安每个币每秒只推最大的一笔
 		lf := &liqfeed.Feed{Inst: map[string]string{}, Log: log, OnLiq: func(l liqfeed.Liq) {
 			flows.AddLiquidation(flow.Liq{T: l.T, Instrument: l.Instrument, Side: l.Side, Venue: l.Venue, P: l.P, Q: l.Q, USD: l.USD})
 		}}
@@ -151,7 +151,7 @@ func main() {
 		go lf.Run(ctx)
 	}
 	go src.Run(ctx, fan)
-	// 现货（D44）：和合约共用行情通道和盘口仓库，6 个重点币
+	// 现货：和合约共用行情通道和盘口仓库，6 个重点币
 	spotEng := spot.New(books, primary, log)
 	var spotSyms []string
 	for _, s := range spotEng.Specs {
@@ -221,7 +221,7 @@ func main() {
 			}
 		}()
 	}
-	// 手动交易、AI 模型组合、跟随都走这一个引擎（D74）
+	// 手动交易、AI 模型组合、跟随都走这一个引擎
 	if simMap != nil {
 		specs.AddCatalog(simMap.Universe(), marketmap.SimPrice)
 	}
@@ -566,7 +566,7 @@ func main() {
 	users := auth.New(nil, log)
 	users.DevMode = cfg.AuthDev
 	users.DevAuto = !cfg.AuthDevSet // 没明写 AUTH_DEV：跟着有没有发信邮箱走（管理后台配上邮箱马上关）
-	// 发信用部署的人自己的邮箱（D100）：管理后台"系统设置"里填，或者 deploy/.env 里写 SMTP_*；
+	// 发信用部署的人自己的邮箱：管理后台"系统设置"里填，或者 deploy/.env 里写 SMTP_*；
 	// 认证（验证码）和通知共用这一个，网页里改了马上生效（2026-11-15）
 	mailLive := mailer.NewLive(mailer.FromEnv(cfg.BrandName))
 	if m, _ := mailLive.Current(); m.Enabled() {
@@ -576,12 +576,12 @@ func main() {
 	users.Domain = cfg.SiteDomain
 	userGate := &auth.Gate{}
 	users.Routes(mux, userGate)
-	// 模块 7：权益（现在都挂内部套餐）、模拟账本（不接真钱）、通知、AI 点评（D85）
+	// 模块 7：权益（现在都挂内部套餐）、模拟账本（不接真钱）、通知、AI 点评
 	notifier := notify.New(log)
-	notifier.Mail = mailLive      // 通知也能发邮件（18 第 8.2 条）：默认只开和钱、安全有关的几种
-	hlStore := &highlight.Store{} // 高光（D88）
+	notifier.Mail = mailLive      // 通知也能发邮件：默认只开和钱、安全有关的几种
+	hlStore := &highlight.Store{} // 高光
 	notifier.TG = &notify.Telegram{Token: cfg.TelegramToken, Base: cfg.TelegramBase, Log: log, S: notifier}
-	// 对外 Webhook（18 第 6.3 条）：默认不发到本机和内网（服务器在公网时防止被拿来打内网）
+	// 对外 Webhook：默认不发到本机和内网（服务器在公网时防止被拿来打内网）
 	notifier.WH = &notify.Webhooks{AllowPrivate: os.Getenv("QS_WEBHOOK_PRIVATE") == "1"}
 	notifier.Routes(mux, users, func(inst string) float64 {
 		if t, ok := books.Ticker(primary, inst); ok {
@@ -597,17 +597,17 @@ func main() {
 	reviews := &aireview.Service{}
 	reviews.Provider = envAIProvider(cfg) // 系统页里选了厂商的，读完系统设置后换成那一家（settings_wire.go）
 	followers = follow.New(trader, users, lookupPF, log)
-	// 纪律锁（D45、D80）：引擎下单前过它一遍；每次登录自动开启
+	// 纪律锁：引擎下单前过它一遍；每次登录自动开启
 	disc := discipline.New(trader, log)
 	disc.AIManaged = followers.AIManaged
-	// 实盘（D89）：用户接自己的币安账号。钱在用户自己的交易所账户里，系统不经手（D90）
+	// 实盘：用户接自己的币安账号。钱在用户自己的交易所账户里，系统不经手
 	liveStore := live.NewStore(live.MasterFromEnv())
 	liveDesks := &live.Desks{S: liveStore, Specs: specs, Books: books, Venue: primary, Log: log,
 		URLs: liveURLs(ctx, books, primary, instruments, log)}
 	disc.Trader = discMux{paper: trader, live: liveDesks}
-	// 策略跟随也能驱动交易所账户（18 第 5.2 条）：按账户编号分到模拟盘或交易所；开启要二级密码，账户要先确认过"这是真钱"
+	// 策略跟随也能驱动交易所账户：按账户编号分到模拟盘或交易所；开启要二级密码，账户要先确认过"这是真钱"
 	followers.Trader = trading.Mux{Paper: trader, Live: liveDesks}
-	followers.TopUp = trader.Fund // 模拟资金不限额（D103）：分配的比可用的多时自动补上
+	followers.TopUp = trader.Fund // 模拟资金不限额：分配的比可用的多时自动补上
 	followers.LiveFills = liveDesks.SourceFills
 	followers.LiveAcct = func(ctx context.Context, user, acct int64) (bool, bool) {
 		if !liveStore.Ready() {
@@ -616,7 +616,7 @@ func main() {
 		return liveStore.OwnedArmed(ctx, user, acct)
 	}
 	followers.TradePassword = users.CheckTradePassword
-	// 自助建策略（D96）：用户自己拿 qsig/1 密钥，用同一把主密钥加密存；建好马上生效
+	// 自助建策略：用户自己拿 qsig/1 密钥，用同一把主密钥加密存；建好马上生效
 	stratStore := &strategy.Store{C: liveStore, Reserved: func(id string) bool {
 		for _, k := range keys {
 			if k.StrategyID == id {
@@ -625,10 +625,10 @@ func main() {
 		}
 		return false
 	}}
-	// 交易所账户只能跟自己的策略（D99）：自己建的；环境变量里配的算部署的人（所有者）的。
-	// 别人建的策略只能跟到模拟账户——别人的信号直接操作自己的真钱账户就是带单（D90 不做）。
+	// 交易所账户只能跟自己的策略：自己建的；环境变量里配的算部署的人（所有者）的。
+	// 别人建的策略只能跟到模拟账户——别人的信号直接操作自己的真钱账户就是带单（不做）。
 	// 内置示例策略是随机信号：开着示例时可以接币安模拟交易和测试用的交易所，不能接真钱账户
-	// 自己建的策略发了新目标：提醒它的主人（只提醒、不下单，18 第 8.4 条）。配置里的、示例的策略不是任何人自己建的，不推
+	// 自己建的策略发了新目标：提醒它的主人（只提醒、不下单）。配置里的、示例的策略不是任何人自己建的，不推
 	svc.OnRecord = strategyPush(notifier, func(ctx context.Context, id string) int64 {
 		if stratStore.Pool == nil || stratStore.Reserved(id) || id == qsig.DemoStrategyID {
 			return 0
@@ -652,7 +652,7 @@ func main() {
 		getPF(k.StrategyID)
 	}
 	(&strategy.API{S: stratStore, Users: users, Ready: stratReady.Load, OnKey: stratOn, OnRevoke: svc.RemoveKey}).Routes(mux)
-	// 前向记录导出（D96 第 2 条）：一个策略收到的每条消息，串成链，下载后用 docs/examples/verify_log.py 自己验证没被改过
+	// 前向记录导出：一个策略收到的每条消息，串成链，下载后用 docs/examples/verify_log.py 自己验证没被改过
 	mux.HandleFunc("GET /api/strategies/{id}/log", users.Require(func(w http.ResponseWriter, r *http.Request) {
 		if st == nil {
 			http.Error(w, `{"code":"STARTING"}`, 503)
@@ -666,7 +666,7 @@ func main() {
 			log.Error("导出前向记录", "strategy", id, "err", err)
 		}
 	}))
-	// 和币安一样的接口（D96 第 1 条，18 第 5.3 条）：模拟盘包装成币安 U 本位合约，现成的程序改个地址就能跑
+	// 和币安一样的接口：模拟盘包装成币安 U 本位合约，现成的程序改个地址就能跑
 	binapiStore := &binapi.Store{C: liveStore}
 	var binapiReady atomic.Bool
 	upstream := ""
@@ -682,7 +682,7 @@ func main() {
 			return err != nil
 		}})
 	(&binapi.KeysAPI{S: binapiStore, Users: users, Ready: binapiReady.Load}).Routes(mux)
-	// "系统"页（D104）：全局停机。所有下单路径的预检最先过它
+	// "系统"页：全局停机。所有下单路径的预检最先过它
 	adminStore := &admin.Store{}
 	adminGate := &admin.Gate{}
 	adminAPI := &admin.API{S: adminStore, G: adminGate, Users: users, Log: log,
@@ -720,7 +720,7 @@ func main() {
 	adminAPI.Routes(mux)
 	adminStore.SignupOpen = cfg.SignupOpen
 	users.RegClosed = func(ctx context.Context) bool { return adminStore.RegMode(ctx) == "admin" }
-	// 模拟盘的下单延迟（D94）：默认跟随这台服务器到币安的实测往返时间；用户可以选地区或关掉
+	// 模拟盘的下单延迟：默认跟随这台服务器到币安的实测往返时间；用户可以选地区或关掉
 	latMeter := &latency.Meter{}
 	if primary == "binance-usdm" {
 		base := cfg.BinanceBase
@@ -737,7 +737,7 @@ func main() {
 		rtt, _, ok := latMeter.Measured()
 		return math.Round(float64(rtt)/float64(time.Millisecond)*10) / 10, ok
 	}
-	// 机器人（D41、D83）：现货和合约各一个通道
+	// 机器人：现货和合约各一个通道
 	high24 := func(inst string) decimal.Decimal {
 		for _, x := range hub.Snapshot().Instruments {
 			if x.Instrument == inst {
@@ -755,7 +755,7 @@ func main() {
 			botMgr.ManualAction(acct, f.Instrument)
 		}
 	}
-	// 别的引擎要在机器人的币上下单：比优先级（D42、D83）
+	// 别的引擎要在机器人的币上下单：比优先级
 	trader.Guard = func(p trading.PreOrder) error {
 		if err := adminGate.Check(p.Account); err != nil {
 			return err
@@ -772,12 +772,12 @@ func main() {
 		return disc.Guard(p)
 	}
 	liveDesks.Guard = trader.Guard
-	users.OnNewUser = disc.NewUser // 新用户的纪律锁默认关着（D107）
-	// 新设备登录提醒（18 第 6.2 条）：站内、Telegram、Webhook 按这个人的开关发，默认都开
+	users.OnNewUser = disc.NewUser // 新用户的纪律锁默认关着
+	// 新设备登录提醒：站内、Telegram、Webhook 按这个人的开关发，默认都开
 	users.OnNewDevice = func(user int64, device, ip string) {
 		notifier.Push(context.Background(), user, notify.KLogin, map[string]string{"device": device, "ip": ip})
 	}
-	// 用登录密码重置了二级密码（D107）：交易所账户全部回到"未开启"（开新仓要用新的二级密码重新开启，减仓平仓照常），
+	// 用登录密码重置了二级密码：交易所账户全部回到"未开启"（开新仓要用新的二级密码重新开启，减仓平仓照常），
 	// 发一条安全提醒（和新设备登录同一类，默认开着）
 	users.OnTradePwReset = func(user int64) {
 		ctx := context.Background()
@@ -786,7 +786,7 @@ func main() {
 		}
 		notifier.Push(ctx, user, notify.KLogin, map[string]string{"event": "tp_reset"})
 	}
-	// 交易所账户对账发现对不上（18 第 6.4 条）：别处下的单、强平、钱包无故变化、对账一直失败
+	// 交易所账户对账发现对不上：别处下的单、强平、钱包无故变化、对账一直失败
 	liveDesks.OnAlert = func(user int64, params map[string]string) {
 		notifier.Push(context.Background(), user, notify.KRecon, params)
 	}
@@ -856,7 +856,7 @@ func main() {
 				return err
 			}
 		}
-		// 去掉收费（D90）之前的库里还有 user_plans：有就一起删，新装的库没有这张表
+		// 去掉收费之前的库里还有 user_plans：有就一起删，新装的库没有这张表
 		var plans *string
 		if err := tx.QueryRow(ctx, `select to_regclass('user_plans')::text`).Scan(&plans); err == nil && plans != nil {
 			if _, err := tx.Exec(ctx, `delete from user_plans where user_id = $1`, user); err != nil {
@@ -870,7 +870,7 @@ func main() {
 		}
 		return tx.Commit(ctx)
 	}
-	botMgr.MaxBots = func(int64) int { return 20 } // 同时运行的机器人上限，只防滥用（D85 第 2 条）
+	botMgr.MaxBots = func(int64) int { return 20 } // 同时运行的机器人上限，只防滥用
 	trader.OnManualFill = botMgr.ManualAction
 	(&trading.API{Engine: trader, Users: users, Gate: userGate, OnManual: followers.ManualAction, Live: liveDesks,
 		LiveOwns: func(ctx context.Context, user, acct int64) bool {
@@ -882,7 +882,7 @@ func main() {
 	}}).Routes(mux)
 	(&latency.API{M: latModel, P: latPrefs, Users: users}).Routes(mux)
 	scanSvc.Routes(mux)
-	// 回测（D95）：同一个撮合引擎跑历史 K 线；数据走币安公开接口（测试环境可以用 BINANCE_FAPI_BASE 指到假服务器）
+	// 回测：同一个撮合引擎跑历史 K 线；数据走币安公开接口（测试环境可以用 BINANCE_FAPI_BASE 指到假服务器）
 	(&backtest.API{Src: &backtest.Binance{Base: cfg.BinanceBase}, Specs: specs, Users: users}).Routes(mux)
 	botMgr.Routes(mux, users)
 	algos := algo.New(trader, books, primary, log)
@@ -901,7 +901,7 @@ func main() {
 		}
 		return disc.SpotGuard(acct, inst, side)
 	}
-	// 用户自己的信号（D48）：TradingView 警报和 Webhook
+	// 用户自己的信号：TradingView 警报和 Webhook
 	signals := sigs.New(&sigs.Engines{Perps: trader, Spots: spotEng, Live: liveDesks}, log)
 	signals.Owns = func(ctx context.Context, user, acct int64) bool {
 		if live.IsLive(acct) {
@@ -909,7 +909,7 @@ func main() {
 		}
 		return users.OwnsPaper(ctx, user, acct)
 	}
-	signals.RealMoney = live.IsLive // 给交易所账户建信号地址要二级密码（D107）
+	signals.RealMoney = live.IsLive // 给交易所账户建信号地址要二级密码
 	signals.Known = func(inst string) bool {
 		if spotEng.Specs[inst] != nil {
 			return true
@@ -924,10 +924,10 @@ func main() {
 		vcoins[i] = strings.TrimSuffix(in, "-PERP")
 	}
 	vsvc := &venues.Service{Books: books, Primary: primary, Coins: vcoins, HL: cfg.Hyperliquid}
-	// FRED_API_KEY：部署的人的免费密钥（圣路易斯联储），有了它经济日历全自动更新（D102）
+	// FRED_API_KEY：部署的人的免费密钥（圣路易斯联储），有了它经济日历全自动更新
 	fredKey := strings.TrimSpace(os.Getenv("FRED_API_KEY"))
 	cal := &calendar.Service{Bars: bars.Remote, Log: log, FREDKey: fredKey}
-	// 新闻标题（18 第 8.6 条）：默认几家加密媒体的公开 RSS；X 只在部署的人填了自己的 token 时取
+	// 新闻标题：默认几家加密媒体的公开 RSS；X 只在部署的人填了自己的 token 时取
 	newsSvc := news.FromEnv(vcoins, log)
 	if simSrc, ok := src.(*market.Sim); ok {
 		vsvc.Sim = simSrc.Price
@@ -1197,7 +1197,7 @@ func main() {
 			ensureInst(inst)
 		}
 		go trader.Run(ctx)
-		// 交易所账户要在恢复跟随之前接上：跟随可能在交易所账户上（18 第 5.2 条），恢复时要撤它的挂单、记下成交序号
+		// 交易所账户要在恢复跟随之前接上：跟随可能在交易所账户上，恢复时要撤它的挂单、记下成交序号
 		if err := liveStore.Attach(mctx, database.Pool); err != nil {
 			log.Error("实盘表", "err", err)
 		} else if err := liveDesks.Start(ctx); err != nil {
@@ -1290,14 +1290,14 @@ func main() {
 			log.Error("通知表", "err", err)
 		}
 		notifier.StartWebhooks(ctx)
-		// 策略掉线提醒（D117）：3 分钟没有心跳提醒主人和正在跟的人，恢复时再提醒一次（offline_wire.go）
+		// 策略掉线提醒：3 分钟没有心跳提醒主人和正在跟的人，恢复时再提醒一次（offline_wire.go）
 		go (&offlineWatch{Pool: database.Pool, N: notifier, Status: svc.Status, Followers: followers.Followers, Log: log,
 			Owner: func(c context.Context, id string) int64 {
 				if id == qsig.DemoStrategyID {
 					return 0
 				}
 				var owner int64
-				if stratStore.Reserved(id) { // 配置里写的：部署的人，也就是所有者（第一个注册的账号，D113）
+				if stratStore.Reserved(id) { // 配置里写的：部署的人，也就是所有者（第一个注册的账号）
 					if database.Pool.QueryRow(c, `select coalesce(min(id), 0) from users`).Scan(&owner) != nil {
 						return 0
 					}
@@ -1311,7 +1311,7 @@ func main() {
 				}
 				return 0
 			}}).run(ctx, tradingReady.Load)
-		// 每日复盘（18 第 8.4 条）：UTC 零点过后，把昨天有动静的账户（模拟账户和交易所账户）的流水推给主人
+		// 每日复盘：UTC 零点过后，把昨天有动静的账户（模拟账户和交易所账户）的流水推给主人
 		go runRecaps(ctx, database.Pool, notifier, func(c context.Context) []recapAcct {
 			var out []recapAcct
 			if ps, err := users.ActivePapers(c); err == nil {
@@ -1343,7 +1343,7 @@ func main() {
 		}
 		userGate.Open()
 		ns := notifySources(database.Pool, trader, disc, botMgr, followers, chainScan, cal, books, primary)
-		ns.Metrics = scanSvc.Metrics           // 自定义提醒条件（18 第 10.4 条）
+		ns.Metrics = scanSvc.Metrics           // 自定义提醒条件
 		notifier.RuleMetrics = scanSvc.Metrics // 加规则、恢复规则时按此刻的数字定起点
 		go (&notify.Watcher{S: notifier, Src: ns}).Run(ctx)
 		go (&highlight.Watcher{S: hlStore, Log: log, Src: highlightSources(database.Pool, trader, liveDesks, jAPI), Push: func(ctx context.Context, h *highlight.Highlight) {
@@ -1354,7 +1354,7 @@ func main() {
 			log.Warn("账户：开发模式（没配发信邮箱，验证码显示在页面上、打在日志里；对外开放前配 SMTP_*，配了自动关）")
 		}
 	}()
-	// 只有模拟行情才有：把价格直接设到某个值，测试环境用来造强平、止损这类场景（D75）。真实行情下这个接口不存在
+	// 只有模拟行情才有：把价格直接设到某个值，测试环境用来造强平、止损这类场景。真实行情下这个接口不存在
 	if sim, ok := src.(*market.Sim); ok {
 		mux.HandleFunc("POST /api/dev/sim-price", func(w http.ResponseWriter, r *http.Request) {
 			var in struct {
@@ -1376,7 +1376,7 @@ func main() {
 		})
 	}
 	mux.Handle("/", front.Handler())
-	// 按来源限流（18 第 6.8 条）：每秒 30 个请求、最多攒 300 个；本机直连不限
+	// 按来源限流：每秒 30 个请求、最多攒 300 个；本机直连不限
 	limited := (&ratelimit.Limiter{Rate: 30, Burst: 300, IP: auth.ClientIP}).Wrap(mux)
 	srv := &http.Server{Addr: cfg.HTTPAddr, Handler: limited, ReadHeaderTimeout: 10 * time.Second}
 	shutdownDone := make(chan struct{})

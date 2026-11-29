@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// D100：一条命令启动时主密钥自动生成、存进文件；重启读回同一把；写错的不悄悄换。
+// 一条命令启动时主密钥自动生成、存进文件；重启读回同一把；写错的不悄悄换。
 func TestMasterKeyFile(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "sub", "master.key")

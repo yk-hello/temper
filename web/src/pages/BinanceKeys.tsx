@@ -1,4 +1,4 @@
-// 和币安一样的接口（D96 第 1 条，18 第 5.3 条）：给现成的币安程序发一把模拟密钥，绑一个模拟账户。
+// 和币安一样的接口：给现成的币安程序发一把模拟密钥，绑一个模拟账户。
 // 程序把地址换成这里（/bapi），其余代码不用改；验证完把地址换回币安就是实盘。
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { useT, errText, fmtTime, acctName } from '../lib/i18n'
@@ -26,7 +26,7 @@ export function BinanceKeys({ Section }: { user: User; Section: SectionT }) {
   const [shown, setShown] = useState<Created | null>(null)
   const load = () => { api<{ enabled: boolean; items: Item[] }>('GET', '/api/binapi-keys').then(setData).catch(() => undefined) }
   useEffect(load, [])
-  const can = !!data?.enabled // 不要二级密码（D107）：这种密钥只能动模拟账户
+  const can = !!data?.enabled // 不要二级密码：这种密钥只能动模拟账户
   const nameOf = (id: number) => { const a = papers.find((x) => x.id === id); return a ? acctName(a.name) : `#${id}` }
   return (
     <Section title={t('bnk.title')} hint={t('bnk.hint')}>

@@ -111,7 +111,7 @@ func (h *API) Routes(mux *http.ServeMux) {
 		h.M.Flush()
 		writeJSON(w, 200, v)
 	})
-	// 这个策略能不能接到我的这几个交易所账户上（只能是自己的策略，D99）：向导用它决定哪些交易所账户能选、为什么不能选
+	// 这个策略能不能接到我的这几个交易所账户上（只能是自己的策略）：向导用它决定哪些交易所账户能选、为什么不能选
 	// GET /api/follows/live-ok?strategy=x&accounts=1000000000001,1000000000002 → {"accounts": {"1000000000001": "", "1000000000002": "LIVE_OWN_STRATEGY"}}
 	r("GET /api/follows/live-ok", func(w http.ResponseWriter, req *http.Request, u *auth.User) {
 		var ids []int64

@@ -61,7 +61,7 @@ type Order struct {
 	Created    int64           `json:"created"`
 	Updated    int64           `json:"updated"`
 	RefPx      decimal.Decimal `json:"ref_px"` // 下单时的参考价：市价单是对手盘一档，止损是触发价。算滑点用（5.10）
-	// 币安的另外几条规则（D103）
+	// 币安的另外几条规则
 	GoodTill     int64  `json:"good_till,omitempty"`     // GTD：到这个时刻（毫秒）自动过期
 	PriceProtect bool   `json:"price_protect,omitempty"` // 条件单价格保护：标记价和最新价差太多时不触发
 	PriceMatch   string `json:"price_match,omitempty"`   // 按盘口定的价（OPPONENT、QUEUE_5……），价格已经填在 Price 里
@@ -225,7 +225,7 @@ type Event struct {
 	Fees    *FeesEv          `json:"fees,omitempty"`     // fees（这个账户的手续费率改了）
 }
 
-// FeesEv 模拟账户自己的手续费率（D103）。Default = 回到引擎默认（币安普通用户）。
+// FeesEv 模拟账户自己的手续费率。Default = 回到引擎默认（币安普通用户）。
 type FeesEv struct {
 	Taker   decimal.Decimal `json:"taker"`
 	Maker   decimal.Decimal `json:"maker"`
@@ -277,7 +277,7 @@ type LiqFeeEv struct {
 	Mark       decimal.Decimal `json:"mark"`
 	Amount     decimal.Decimal `json:"amount"`            // 强平费（负数表示穿仓部分由保险基金承担）
 	Loss       decimal.Decimal `json:"loss"`              // 这次强平一共亏了多少（平仓亏损 + 手续费 + 强平费）
-	Qty        decimal.Decimal `json:"qty,omitempty"`     // 部分强平平掉的数量（D103）
+	Qty        decimal.Decimal `json:"qty,omitempty"`     // 部分强平平掉的数量
 	Partial    bool            `json:"partial,omitempty"` // 部分强平：剩下的仓位还在
 }
 

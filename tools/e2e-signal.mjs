@@ -1,4 +1,4 @@
-// TradingView 信号和引擎优先级（D48、D83）。只对着测试环境跑。
+// TradingView 信号和引擎优先级。只对着测试环境跑。
 //   node tools/e2e-signal.mjs <截图目录> <网址>
 import { chromium } from 'playwright'
 

@@ -72,7 +72,7 @@ type AccountView struct {
 	Settings       map[string]*Setting `json:"settings"`
 	Notices        []Notice            `json:"notices"`
 	Seq            int64               `json:"seq"`        // 引擎的事件序号：变了说明有新动作
-	TakerFee       decimal.Decimal     `json:"taker_fee"`  // 这个账户现在的吃单费率（D103）
+	TakerFee       decimal.Decimal     `json:"taker_fee"`  // 这个账户现在的吃单费率
 	MakerFee       decimal.Decimal     `json:"maker_fee"`  // 挂单费率
 	CustomFee      bool                `json:"custom_fee"` // 自己设过（没设过是币安普通用户的费率）
 }

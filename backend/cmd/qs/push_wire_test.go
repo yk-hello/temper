@@ -19,7 +19,7 @@ import (
 
 func d(s string) decimal.Decimal { return decimal.RequireFromString(s) }
 
-// 18 第 8.4 条：每日复盘的算术。只算这一天里的；一张委托的平仓算一笔，赚亏扣掉它自己的手续费
+// 每日复盘的算术。只算这一天里的；一张委托的平仓算一笔，赚亏扣掉它自己的手续费
 func TestDayRecap(t *testing.T) {
 	const day = int64(86_400_000)
 	fills := []trading.Fill{

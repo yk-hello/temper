@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-// 下单延迟（D94）：单子按"到交易所那一刻"的盘口成交，回报在一个往返之后才回来。
+// 下单延迟：单子按"到交易所那一刻"的盘口成交，回报在一个往返之后才回来。
 func TestLatencyFillsAtArrivalBook(t *testing.T) {
 	x := newEnv(t)
 	x.market("BTC-PERP", "60000")

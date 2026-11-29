@@ -102,7 +102,7 @@ export interface ExecRec {
   side?: 'buy' | 'sell'; qty: string; filled: string; avg_px: string; fee: string; model_avg: string; slip_bps: string
 }
 export interface Follow {
-  manual?: Record<string, number> // 手动管理的品种（D80）
+  manual?: Record<string, number> // 手动管理的品种
   id: number; account: number; strategy: string; params: FollowParams; status: 'active' | 'paused' | 'closing' | 'stopped'; reason?: string
   started: number; stopped?: number; nav: string; pnl: string; stop_at: string; records: ExecRec[]
 }

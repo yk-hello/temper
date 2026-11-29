@@ -163,7 +163,7 @@ await p.locator('.heat-note').click()
 await p.waitForTimeout(200)
 ok(await p.locator('.ct-pop').count() === 0, '点别处关掉菜单')
 
-// D83：这几条之前脚本都查不出来，是用户看出来的
+// 这几条之前脚本都查不出来，是用户看出来的
 await p.goto(BASE + '/?page=market&tab=heat')
 await p.waitForSelector('.heat-canvas')
 await p.waitForTimeout(4000)

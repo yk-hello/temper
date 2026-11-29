@@ -78,7 +78,7 @@ type Runtime struct {
 	HeapMB     float64 `json:"heap_mb"`
 	GcMs       float64 `json:"gc_ms"`
 	UpSec      int64   `json:"up_sec"`
-	Version    string  `json:"version"`          // 版本号（D119），比如 0.1.0、0.1.0+dev
+	Version    string  `json:"version"`          // 版本号，比如 0.1.0、0.1.0+dev
 	Commit     string  `json:"commit,omitempty"` // 发布的镜像才有
 }
 

@@ -19,7 +19,7 @@ func codeOf(err error) string {
 	return ""
 }
 
-// D103：priceMatch 按下单那一刻的盘口定价。对手价看对面第 N 档，排队价看自己这边第 N 档，不够 N 档取最远的。
+// priceMatch 按下单那一刻的盘口定价。对手价看对面第 N 档，排队价看自己这边第 N 档，不够 N 档取最远的。
 func TestPriceMatch(t *testing.T) {
 	x := newEnv(t)
 	x.market("BTC-PERP", "60000")
@@ -52,7 +52,7 @@ func TestPriceMatch(t *testing.T) {
 	}
 }
 
-// D103：GTD 有效到某个时间，至少比现在晚 10 分钟，到点过期；重放后一样。
+// GTD 有效到某个时间，至少比现在晚 10 分钟，到点过期；重放后一样。
 func TestGTD(t *testing.T) {
 	x := newEnv(t)
 	x.market("BTC-PERP", "60000")
@@ -94,7 +94,7 @@ func TestGTD(t *testing.T) {
 	}
 }
 
-// D103：条件单开了价格保护，标记价和最新价差超过 triggerProtect（5%）时不触发，靠拢后再触发；没开的照常触发。
+// 条件单开了价格保护，标记价和最新价差超过 triggerProtect（5%）时不触发，靠拢后再触发；没开的照常触发。
 func TestPriceProtect(t *testing.T) {
 	x := newEnv(t)
 	x.market("BTC-PERP", "60000")

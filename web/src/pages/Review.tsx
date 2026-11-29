@@ -34,7 +34,7 @@ const TradeReplay = lazy(() => import('./review/TradeReplay'))
 const Practice = lazy(() => import('./review/Practice'))
 const Highlights = lazy(() => import('./review/Highlights'))
 const Backtest = lazy(() => import('./review/Backtest'))
-const Pivot = lazy(() => import('./review/Pivot')) // 自由透视：Perspective 几 MB，只在打开时加载（18 第 10.5 条）
+const Pivot = lazy(() => import('./review/Pivot')) // 自由透视：Perspective 几 MB，只在打开时加载
 
 type Tab = 'log' | 'perf' | 'pivot' | 'mae' | 'findings' | 'playbooks' | 'hl' | 'bt' | 'practice'
 const TABS: Tab[] = ['log', 'perf', 'pivot', 'mae', 'findings', 'playbooks', 'hl', 'bt', 'practice']
@@ -63,7 +63,7 @@ export default function Review() {
   const [tab, setTabRaw] = useState<Tab>(() => { const v = new URLSearchParams(location.search).get('tab'); return TABS.includes(v as Tab) ? (v as Tab) : 'log' })
   const setTab = (v: Tab) => { setTabRaw(v); setParam('review', 'tab', v) } // 地址栏写了 tab 的，跟着换
   const [origin, setOrigin] = useState<Origin>('manual')
-  const acct = current?.id ?? null // 看哪个账户：顶栏的账户切换（D73），这里不再单独选
+  const acct = current?.id ?? null // 看哪个账户：顶栏的账户切换，这里不再单独选
   const [ver, setVer] = useState(0)
   const bump = () => setVer((v) => v + 1)
   useEffect(() => { document.title = `${tr('bar.review')} · ${BRAND}` }, [])
@@ -130,7 +130,7 @@ export default function Review() {
   )
 }
 
-/** 选"机器人"时：每个机器人一张卡（D83 第 9 条） */
+/** 选"机器人"时：每个机器人一张卡 */
 function BotCards({ acct }: { acct: number }) {
   const t = useT()
   const d = useBots(true)

@@ -6,18 +6,18 @@ import { getLang, langHooks, setLang, type Lang } from './i18n'
 
 export interface User {
   id: number
-  /** 账户名（D113）：登录用 */
+  /** 账户名：登录用 */
   name?: string
-  /** 所有者：这台第一个注册的账号，只有他能进"系统"页（D113） */
+  /** 所有者：这台第一个注册的账号，只有他能进"系统"页 */
   owner?: boolean
-  /** 绑定的邮箱：找回密码、收提醒（D113 起不用来登录） */
+  /** 绑定的邮箱：找回密码、收提醒（不用来登录） */
   email?: string
   email_verified: boolean
   wallet?: string
   lang: Lang
   has_trade_password: boolean
   has_password?: boolean
-  /** 开了二次验证；防钓鱼码（18 第 6.2 条） */
+  /** 开了二次验证；防钓鱼码 */
   two_fa?: boolean
   anti_phish?: string
 }
@@ -27,16 +27,16 @@ export interface PaperAccount {
   name: string
   initial: string
   created_at: string
-  /** 模拟账户现在的手续费率（小数，0.0005 = 0.05%）；custom_fee = 自己设过（D103） */
+  /** 模拟账户现在的手续费率（小数，0.0005 = 0.05%）；custom_fee = 自己设过 */
   taker_fee?: string
   maker_fee?: string
   custom_fee?: boolean
-  /** 实盘账户（D89）：接的是用户自己的交易所账户，下单是真实下单 */
+  /** 实盘账户：接的是用户自己的交易所账户，下单是真实下单 */
   live?: boolean
   env?: 'main' | 'testnet' | 'fake'
   /** 用户确认过"这是真钱"，才能下单 */
   armed?: boolean
-  /** 实盘下单前弹确认（D96：默认要，关要二级密码） */
+  /** 实盘下单前弹确认（默认要，关要二级密码） */
   confirm?: boolean
 }
 

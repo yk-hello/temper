@@ -18,7 +18,7 @@ export interface TodayData {
   lsr?: { ratio: number; long: number; prev: number; t: number }
   breadth: { up: number; down: number; flat: number; median: number; qv: number; funding_w?: number }
   levels: Level[]; movers: ScanRow[]; events: ScanEvent[]; missing?: string[]
-  // 场外和宏观（18 第 10.2 条）
+  // 场外和宏观
   premium?: { now: number; avg24: number; hours: number[] }
   iv?: { btc: number; btc_prev: number; eth: number; eth_prev: number }
   stable?: { total: number; day: number; week: number }

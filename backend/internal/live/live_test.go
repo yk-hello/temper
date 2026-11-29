@@ -362,7 +362,7 @@ func TestLiveConnectAndTrade(t *testing.T) {
 	if s := list(r, "accounts")[0].(map[string]any)["status"].(map[string]any); s["stream"] != true || s["env"] != "fake" {
 		t.Fatalf("连接状态：%v", s)
 	}
-	// 下单确认：默认打开；关要二级密码，打开不用（D96）
+	// 下单确认：默认打开；关要二级密码，打开不用
 	if acc := list(r, "accounts")[0].(map[string]any); acc["confirm"] != true {
 		t.Fatalf("默认要确认：%v", acc)
 	}
@@ -417,7 +417,7 @@ func asReject(err error, r **trading.Reject) bool {
 	return ok
 }
 
-// D107：二级密码重置后交易所账户回到"未开启"：开新仓被拒；减仓、平仓、设止盈止损照常（不然手上的仓位平不掉、
+// 二级密码重置后交易所账户回到"未开启"：开新仓被拒；减仓、平仓、设止盈止损照常（不然手上的仓位平不掉、
 // 策略的止损退出也做不了）；用新的二级密码重新开启后照常开仓
 func TestDisarmedCanStillReduce(t *testing.T) {
 	e := newEnv(t)

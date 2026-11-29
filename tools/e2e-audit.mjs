@@ -42,10 +42,10 @@ const tick = (v) => (Math.round(v * 10) / 10).toFixed(1)
 const u = await user()
 const specs = await (await u.r.get('/api/trade/specs')).json()
 const btc = (specs.specs ?? specs).find?.((s) => s.instrument === 'BTC-PERP') ?? (specs.specs ?? specs)['BTC-PERP']
-ok(btc && Number(btc.tick) === 0.1 && Number(btc.step) === 0.001 && Number(btc.min_notional) === 50 && Number(btc.price_up) === 1.03, `品种规则：BTC 价格最小变动 0.1、数量最小 0.001、最小名义 50 USDT、价格上下限 ±3%（D92，币安官方）（${JSON.stringify(btc).slice(0, 120)}）`)
+ok(btc && Number(btc.tick) === 0.1 && Number(btc.step) === 0.001 && Number(btc.min_notional) === 50 && Number(btc.price_up) === 1.03, `品种规则：BTC 价格最小变动 0.1、数量最小 0.001、最小名义 50 USDT、价格上下限 ±3%（币安官方）（${JSON.stringify(btc).slice(0, 120)}）`)
 const v0 = await view(u)
 ok(Number(v0.equity) === 10000, '新账户权益 10,000 USDT')
-ok(v0.settings?.['BTC-PERP']?.leverage === 10 || !v0.settings?.['BTC-PERP'], '默认杠杆 10 倍（D61）')
+ok(v0.settings?.['BTC-PERP']?.leverage === 10 || !v0.settings?.['BTC-PERP'], '默认杠杆 10 倍')
 
 // ---------- 2.1 订单类型 ----------
 let m = await mid(u)
@@ -140,7 +140,7 @@ ok(Number(p.tp) > 0 && Number(p.sl) > 0, `持仓行显示止盈 ${p.tp} / 止损
 r = await call(u, 'POST', '/tpsl', { instrument: 'BTC-PERP', tp: '0' })
 v = await view(u)
 ok(v.orders.filter((o) => o.close_position).length === 1, '只取消止盈，止损保留')
-// 设一个止损，再用价格注入把行情打穿它（D75：造场景，不等运气）
+// 设一个止损，再用价格注入把行情打穿它（造场景，不等运气）
 m = await mid(u)
 r = await call(u, 'POST', '/tpsl', { instrument: 'BTC-PERP', sl: tick(m.mark * 0.998) })
 await simPrice('BTC-PERP', m.mark * 0.99)
@@ -162,7 +162,7 @@ ok(code(r) === 'BAD_TPSL', `随单止盈方向错了拒单（${code(r)}）`)
 
 // ---------- 2.8 改单、撤单 ----------
 m = await mid(u)
-// BTC 的价格上下限是标记价 ±3%（D92）：挂单和改价都留在这个范围里
+// BTC 的价格上下限是标记价 ±3%：挂单和改价都留在这个范围里
 r = await order(u, { side: 'buy', type: 'limit', price: tick(m.bid * 0.985), qty: '0.01' })
 const lid = r.body.id
 r = await call(u, 'PATCH', `/orders/${lid}`, { price: tick(m.bid * 0.98), qty: '0.02' })

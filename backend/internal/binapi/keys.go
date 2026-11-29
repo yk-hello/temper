@@ -1,4 +1,4 @@
-// Package binapi 和币安 U 本位合约一样的接口（D96 第 1 条，18 第 5.3 条）：把模拟盘包装成币安的样子，
+// Package binapi 和币安 U 本位合约一样的接口：把模拟盘包装成币安的样子，
 // 现成的程序（自己写的、ccxt、Freqtrade、Hummingbot）只改一个地址、换一把这里发的模拟密钥，就跑在仿真盘上；
 // 验证完把地址换回币安，就是实盘，代码不用改。
 //
@@ -38,7 +38,7 @@ create index if not exists binapi_keys_user on binapi_keys (user_id) where revok
 `
 
 // MaxPerUser 每人最多几把（防滥用）
-var MaxPerUser = 10 // 部署的人可以改：QS_LIMIT_API_KEYS（D103）
+var MaxPerUser = 10 // 部署的人可以改：QS_LIMIT_API_KEYS
 
 // Crypto 加解密（live.Store 的 Seal/Open，和交易所密钥同一把主密钥）。
 type Crypto interface {
@@ -256,7 +256,7 @@ func (a *KeysAPI) Routes(mux *http.ServeMux) {
 			writeJSON(w, 404, map[string]string{"code": "NOT_FOUND"})
 			return
 		}
-		// 不要二级密码（D107）：这种密钥只能动模拟账户，钱是假的
+		// 不要二级密码：这种密钥只能动模拟账户，钱是假的
 		k, err := a.S.Create(req.Context(), u.ID, in.Account, strings.TrimSpace(in.Label))
 		if err != nil {
 			fail(w, err)
@@ -265,7 +265,7 @@ func (a *KeysAPI) Routes(mux *http.ServeMux) {
 		writeJSON(w, 200, map[string]any{"api_key": k.APIKey, "secret": k.Secret, "account": k.Account})
 	})
 	r("POST /api/binapi-keys/{key}/revoke", func(w http.ResponseWriter, req *http.Request, u *auth.User) {
-		// 删掉一把模拟账户的密钥：往安全的方向，不要二级密码（D107）
+		// 删掉一把模拟账户的密钥：往安全的方向，不要二级密码
 		if err := a.S.Revoke(req.Context(), u.ID, req.PathValue("key")); err != nil {
 			fail(w, err)
 			return

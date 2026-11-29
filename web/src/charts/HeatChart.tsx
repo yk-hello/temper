@@ -635,7 +635,7 @@ export function HeatChart({ inst, dec, span, layers, floor = 0, chain, own, repl
       const tagGap = 15
       type Tag = { y: number; ty?: number; p: number; text?: string; color?: string; wall?: HeatWall; line?: string[]; prio: number }
       const tags: Tag[] = []
-      // 叠加项：视野里画线，金额写在价格尺上；视野外放到图外的带子里，点一下把视野扩过去（D83）
+      // 叠加项：视野里画线，金额写在价格尺上；视野外放到图外的带子里，点一下把视野扩过去
       type Chip = { p: number; text: string; color: string; tip: string[] }
       const chips: Chip[] = []
       const dash = (y: number, color: string) => { for (let xx = P.x0; xx < P.x1; xx += 6) g.hline(y, xx, Math.min(xx + 3, P.x1), color) }

@@ -1,4 +1,4 @@
-// 账户安全（18 第 6.2 条）：二次验证（扫码、确认、恢复码、登录第二步、恢复码只能用一次）、登录设备、新设备登录提醒、防钓鱼码。
+// 账户安全：二次验证（扫码、确认、恢复码、登录第二步、恢复码只能用一次）、登录设备、新设备登录提醒、防钓鱼码。
 // 会注册账号：只能对着测试环境跑。
 // 用法：node tools/e2e-security.mjs <截图目录> [http://127.0.0.1:4173]
 import { chromium } from 'playwright'
@@ -81,7 +81,7 @@ const SAFARI = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.1
 const c2 = await ctx(SAFARI)
 const q = await c2.newPage()
 await q.goto(BASE + '/?page=login')
-await q.locator('input[data-auth-name]').fill(EMAIL) // 账户名（D113）：老脚本的 EMAIL 就是账户名
+await q.locator('input[data-auth-name]').fill(EMAIL) // 账户名：老脚本的 EMAIL 就是账户名
 await q.locator('input[type="password"]').fill(PASS)
 await q.locator('form button.btn.primary').click()
 const step = q.locator('[data-tfa-step]')

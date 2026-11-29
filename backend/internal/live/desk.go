@@ -256,7 +256,7 @@ func (d *Desks) refresh(ctx context.Context, k *desk) {
 	d.trackStops(ctx, k, v.Orders)
 	d.checkMoney(ctx, k, v)
 	d.checkTrades(ctx, k)
-	// 自动减仓排队（18 第 6.1 条）：读交易所的；读不到不影响别的（只是这一项空着）
+	// 自动减仓排队：读交易所的；读不到不影响别的（只是这一项空着）
 	if len(v.Positions) > 0 {
 		if adl, err := k.c.ADLQuantile(c); err == nil {
 			for i := range v.Positions {
@@ -435,7 +435,7 @@ func reject(err error) error {
 		-4005: "LIVE_QTY_LARGE", -4016: "LIVE_PRICE_RANGE", -4024: "LIVE_PRICE_RANGE", -4131: "LIVE_PRICE_RANGE", -2021: "LIVE_TRIGGER_NOW",
 		-2011: "LIVE_ORDER_GONE", -2013: "LIVE_ORDER_GONE", -1003: "LIVE_RATE_LIMIT", -1015: "LIVE_RATE_LIMIT", -1021: "LIVE_CLOCK", -2015: "KEY_REJECTED",
 		-4048: "MODE_HAS_POSITION", -4028: "LIVE_LEVERAGE", -2027: "LIVE_POSITION_LIMIT", -5022: "LIVE_POST_ONLY", -4046: "LIVE_NO_CHANGE",
-		-4061: "LIVE_DUAL_SIDE"} // 接入以后在币安那边改成了双向持仓（18 第 9.4 条：只支持单向）
+		-4061: "LIVE_DUAL_SIDE"} // 接入以后在币安那边改成了双向持仓（只支持单向）
 	if code, ok := m[c]; ok {
 		return trading.Rej(code)
 	}
@@ -461,7 +461,7 @@ func (d *Desks) View(acct int64) (*trading.AccountView, error) {
 	v, e := k.view, k.err
 	k.mu.Unlock()
 	// 平时由后台对账（每 15 秒、收到推送 300 毫秒后），这里只在一次都还没读到时等一次。读到过就直接给：
-	// 网络断了对账失败时，旧的数加上界面上"对账失败"的状态，比让调用方（页面、跟随引擎）干等最长 15 秒好（18 第 9.1 条）
+	// 网络断了对账失败时，旧的数加上界面上"对账失败"的状态，比让调用方（页面、跟随引擎）干等最长 15 秒好
 	if v == nil {
 		d.refresh(d.ctx, k)
 		k.mu.Lock()
@@ -587,7 +587,7 @@ func (d *Desks) Place(acct int64, r trading.OrderReq) (*trading.Order, error) {
 	}
 	ctx, cancel := context.WithTimeout(d.ctx, 15*time.Second)
 	defer cancel()
-	// 没开启（还没确认是真钱，或者二级密码重置后回到未开启，D107）：只拦开新仓。减仓、平仓照常，
+	// 没开启（还没确认是真钱，或者二级密码重置后回到未开启）：只拦开新仓。减仓、平仓照常，
 	// 不然手上的仓位平不掉、策略的止损退出也做不了
 	if !r.ReduceOnly {
 		if err := d.armed(ctx, k); err != nil {
@@ -635,7 +635,7 @@ func (d *Desks) Place(acct int64, r trading.OrderReq) (*trading.Order, error) {
 		}
 		p.Set("type", "LIMIT")
 		p.Set("timeInForce", tif)
-		if r.PriceMatch != "" { // 按盘口定价（D103）：交易所定价，不能再带价格
+		if r.PriceMatch != "" { // 按盘口定价：交易所定价，不能再带价格
 			p.Set("priceMatch", r.PriceMatch)
 		} else {
 			p.Set("price", r.Price.String())
@@ -700,7 +700,7 @@ func (d *Desks) placeCond(ctx context.Context, k *desk, r trading.OrderReq, q de
 		p.Set("price", r.Price.String())
 		p.Set("timeInForce", "GTC")
 	}
-	if r.PriceProtect { // 条件单价格保护（D103），和模拟盘同一个开关
+	if r.PriceProtect { // 条件单价格保护，和模拟盘同一个开关
 		p.Set("priceProtect", "TRUE")
 	}
 	if r.ReduceOnly {
@@ -780,7 +780,7 @@ func (d *Desks) SetTPSL(acct int64, inst string, tp, sl *decimal.Decimal, by str
 	}
 	ctx, cancel := context.WithTimeout(d.ctx, 15*time.Second)
 	defer cancel()
-	// 止盈止损只会平仓：没开启时也能设（保护仓位，D107）
+	// 止盈止损只会平仓：没开启时也能设（保护仓位）
 	t, s := decimal.NewFromInt(-1), decimal.NewFromInt(-1) // -1：这一边不动
 	if tp != nil {
 		t = *tp

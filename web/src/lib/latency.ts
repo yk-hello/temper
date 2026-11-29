@@ -1,4 +1,4 @@
-// 模拟盘的下单延迟（D94）：跟随实测、选地区或关闭。设置存在服务器（引擎按它延迟成交）。
+// 模拟盘的下单延迟：跟随实测、选地区或关闭。设置存在服务器（引擎按它延迟成交）。
 import { useEffect, useSyncExternalStore } from 'react'
 import { api } from './session'
 

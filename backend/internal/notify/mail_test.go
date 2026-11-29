@@ -22,7 +22,7 @@ func (m *capMail) Send(_ context.Context, to, subject, body string) error {
 }
 func (m *capMail) n() int { m.mu.Lock(); defer m.mu.Unlock(); return len(m.sent) }
 
-// 18 第 8.2 条：邮件通知。默认只开和钱、安全有关的；只发给验证过的邮箱；每人每小时最多 mailPerHour 封
+// 邮件通知。默认只开和钱、安全有关的；只发给验证过的邮箱；每人每小时最多 mailPerHour 封
 func TestMailChannel(t *testing.T) {
 	s, now := newSvc()
 	m := &capMail{}

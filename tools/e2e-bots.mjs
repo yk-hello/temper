@@ -1,4 +1,4 @@
-// 机器人（D41、D83）：参数面板和图同步、启动、成交、暂停恢复、停止、冲突规则。只对着测试环境跑。
+// 机器人：参数面板和图同步、启动、成交、暂停恢复、停止、冲突规则。只对着测试环境跑。
 //   node tools/e2e-bots.mjs <截图目录> <网址>
 import { chromium } from 'playwright'
 import { DEVICES } from './devices.mjs'
@@ -113,7 +113,7 @@ ok(!!earned && Number(earned.realized) > 0, `涨回来卖掉，赚一格（${ear
 await p.locator('[data-bot-row]').first().click()
 await p.waitForSelector('.bt-recs')
 await p.screenshot({ path: `${OUT}/bot-earned.png` })
-// 手动单碰上机器人的币：直接成交，机器人暂停（D83）
+// 手动单碰上机器人的币：直接成交，机器人暂停
 r = await call('POST', `/api/spot/${A}/orders`, { instrument: 'BTC-SPOT', side: 'buy', type: 'market', qty: '0.001' })
 ok(r.s === 200, '手动单不被拦')
 const paused = await until(async () => { const b = await botOf(b1.id); return b.status === 'paused' ? b : null })
@@ -236,7 +236,7 @@ for (const d of DEVICES) {
   await cc.close()
 }
 ok(bad.length === 0, `16 种设备整页不滚、不溢出、不报错（${bad.join('；')}）`)
-// 复盘：选机器人时每个机器人一张卡（D83 第 9 条）
+// 复盘：选机器人时每个机器人一张卡
 await p.goto(BASE + '/?page=review')
 await p.waitForSelector('.rv-head', { timeout: 15000 })
 await p.locator('.rv-tools button, .rv-tools [role=radio]').filter({ hasText: '机器人' }).first().click()

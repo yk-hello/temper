@@ -65,7 +65,7 @@ export default function Account() {
             <BinanceKeys user={s.user} Section={Section} />
             <Display />
             <TradingPrefs />
-            {/* 只有所有者能进"系统"页（D113） */}
+            {/* 只有所有者能进"系统"页 */}
             {s.user.owner && <Section title={t('adm.title')} hint={t('adm.entryHint')}>
               <button className="btn secondary" onClick={() => go('admin')} data-admin-entry>{t('adm.open')}</button>
             </Section>}
@@ -116,7 +116,7 @@ function TradingPrefs() {
   )
 }
 
-/** 改快捷键（18 第 9.3 条）：点一个键，再按想用的键。和别的冲突时不改、说清楚冲突的是哪个。只存在这台设备的浏览器里 */
+/** 改快捷键：点一个键，再按想用的键。和别的冲突时不改、说清楚冲突的是哪个。只存在这台设备的浏览器里 */
 function HotkeysDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const t = useT()
   usePrefs()
@@ -159,7 +159,7 @@ function HotkeysDialog({ open, onClose }: { open: boolean; onClose: () => void }
   )
 }
 
-/** 模拟下单延迟（D94）：单子在网上跑的时间。存在服务器上，所有模拟账户都按它成交 */
+/** 模拟下单延迟：单子在网上跑的时间。存在服务器上，所有模拟账户都按它成交 */
 function LatencyRow() {
   const t = useT()
   const lat = useLatency()
@@ -320,7 +320,7 @@ function BindEmail({ onDone, onCancel }: { onDone: (dev?: string, verified?: boo
     <form className="au-form" onSubmit={submit} noValidate>
       <p className="dlg-text">{t('acct.bindEmailHint')}</p>
       <Field label={t('auth.email')} type="email" autoComplete="email" value={email} onChange={setEmail} error={err?.f === 'email' ? err.m : undefined} />
-      {/* 已经有登录密码（D113 起都有）：绑邮箱不用再填 */}
+      {/* 已经有登录密码（都有）：绑邮箱不用再填 */}
       {!hasPw && <Field label={t('auth.password')} type="password" reveal autoComplete="new-password" hint={t('auth.passwordHint')} value={pw} onChange={setPw} error={err?.f === 'pw' ? err.m : undefined} />}
       <FormError text={err && !err.f ? err.m : undefined} />
       <div className="dlg-btns">
@@ -420,7 +420,7 @@ function DeleteMe({ user }: { user: User }) {
   )
 }
 
-/** 引擎优先级（D42、D83）：手动永远最高；别的引擎按这个顺序，靠前的要交易同一个币时，靠后的让路 */
+/** 引擎优先级：手动永远最高；别的引擎按这个顺序，靠前的要交易同一个币时，靠后的让路 */
 function EnginePriority() {
   const t = useT()
   const data = useBots(true)
@@ -449,16 +449,16 @@ function EnginePriority() {
 interface SigHook { id: number; account: number; name: string; budget: string; enabled: boolean; created: number }
 interface SigLog { t: number; hook: number; raw: string; status: string; code?: string; order?: string }
 
-/** TradingView 警报和 Webhook（D48）。地址里的密钥只在创建时显示一次 */
+/** TradingView 警报和 Webhook。地址里的密钥只在创建时显示一次 */
 function SignalHooks() {
   const t = useT()
-  const { list: accounts, current } = usePaperAccounts(true) // 交易所账户也能绑信号（D93）
+  const { list: accounts, current } = usePaperAccounts(true) // 交易所账户也能绑信号
   const [acctSel, setAcctSel] = useState('')
   const target = accounts?.find((a) => String(a.id) === acctSel) ?? current
   const [data, setData] = useState<{ hooks: SigHook[]; logs: SigLog[] } | null>(null)
   const [name, setName] = useState('')
   const [budget, setBudget] = useState('')
-  // 绑到交易所账户（真钱）要二级密码（D107）：地址里带着密钥，谁拿到谁就能从任何地方往这个账户下单
+  // 绑到交易所账户（真钱）要二级密码：地址里带着密钥，谁拿到谁就能从任何地方往这个账户下单
   const [tpw, setTpw] = useState('')
   const [created, setCreated] = useState<{ url: string; token: string } | null>(null)
   const [test, setTest] = useState(() => tr('sig.testDefault'))
@@ -546,7 +546,7 @@ function TradePassword({ user }: { user: User }) {
   const [pw, setPw] = useState('')
   const [err, setErr] = useState<{ f?: 'old' | 'new' | 'login' | 'code'; m: string }>()
   const [busy, setBusy] = useState(false)
-  // 忘了二级密码（D107）：输一遍登录密码（开了二次验证的再输 6 位数）就能设新的，不用邮箱、不用命令。
+  // 忘了二级密码：输一遍登录密码（开了二次验证的再输 6 位数）就能设新的，不用邮箱、不用命令。
   // 重置后所有设备退出、交易所账户暂停开新仓、发提醒。只绑了钱包的没有登录密码可验：先绑邮箱，或者用本机命令
   const [forgot, setForgot] = useState(false)
   const [login, setLogin] = useState('')
@@ -652,7 +652,7 @@ function Papers() {
   const [rename, setRename] = useState<PaperAccount | null>(null)
   const [reset, setReset] = useState<PaperAccount | null>(null)
   const [fresh, setFresh] = useState<number | null>(null) // 刚新建或重置的那一行，亮一下
-  const [size, setSize] = useState('10000') // 新账户的初始资金：随便填，下面几个是快捷金额（D103，改 D75 第 8 条的三档）
+  const [size, setSize] = useState('10000') // 新账户的初始资金：随便填，下面几个是快捷金额（改 第 8 条的三档）
   const [fees, setFees] = useState<PaperAccount | null>(null)
   const [funds, setFunds] = useState<PaperAccount | null>(null)
   const [del, setDel] = useState<PaperAccount | null>(null)
@@ -695,7 +695,7 @@ function Papers() {
               <tr key={a.id} className={fresh === a.id ? 'fresh' : undefined}>
                 <td>
                   <span className="ac-name">{acctName(a.name)}</span>
-                  {/* 手续费写在名字下面：表在右栏很窄，单独一列会被收起来看不到（D103） */}
+                  {/* 手续费写在名字下面：表在右栏很窄，单独一列会被收起来看不到 */}
                   <span className="ac-fee num" data-fee={a.id}>
                     {a.taker_fee != null && t('paper.feeCell', { t: pct(a.taker_fee), m: pct(a.maker_fee) })}
                     {a.custom_fee && <span className="ac-fee-tag">{t('paper.feeCustom')}</span>}
@@ -735,7 +735,7 @@ function Papers() {
       </div>
       <FormError text={err} />
 
-      {/* 删除（D108）：至少留一个；删的是正在用的那个时，自动换到第一个 */}
+      {/* 删除：至少留一个；删的是正在用的那个时，自动换到第一个 */}
       <Confirm open={!!del} title={del ? t('paper.delTitle', { name: acctName(del.name) }) : ''} body={t('paper.delBody')} danger btn={t('paper.del')} onClose={() => setDel(null)}
         run={async () => {
           const a = del!
@@ -789,7 +789,7 @@ function Rename({ acc, onDone, onCancel }: { acc: PaperAccount; onDone: (name: s
 /** 费率小数 → 百分比文字：0.0005 → 0.05% */
 const pct = (s?: string) => `${locDec(String(+(Number(s ?? 0) * 100).toFixed(4)))}%`
 
-/** 模拟账户的手续费（D103）：按百分比填，只影响以后的成交 */
+/** 模拟账户的手续费：按百分比填，只影响以后的成交 */
 function Fees({ acc, onDone, onCancel }: { acc: PaperAccount; onDone: () => void; onCancel: () => void }) {
   const t = useT()
   const [taker, setTaker] = useState(String(+(Number(acc.taker_fee ?? 0.0005) * 100).toFixed(4)))
@@ -834,13 +834,13 @@ function Fees({ acc, onDone, onCancel }: { acc: PaperAccount; onDone: () => void
   )
 }
 
-/** 金额框的文字 → 规整的数字串；不是大于 0 的数就是 null（模拟资金不限额度，D103） */
+/** 金额框的文字 → 规整的数字串；不是大于 0 的数就是 null（模拟资金不限额度） */
 const amountOf = (s: string) => {
   const v = numIn(s)
   return /^\d+(\.\d+)?$/.test(v) && +v > 0 ? v : null
 }
 
-/** 重置：不要二级密码（D103，"不再限制额度和重置，完全自由"）；可以换金额，旧记录归档保留 */
+/** 重置：不要二级密码（"不再限制额度和重置，完全自由"）；可以换金额，旧记录归档保留 */
 function Reset({ acc, onDone, onCancel }: { acc: PaperAccount; onDone: (a: PaperAccount) => void; onCancel: () => void }) {
   const t = useT()
   const [amt, setAmt] = useState(String(Number(acc.initial)))
@@ -871,7 +871,7 @@ function Reset({ acc, onDone, onCancel }: { acc: PaperAccount; onDone: (a: Paper
   )
 }
 
-/** 加减资金（D103）：不用重置，本金跟着变，加进来的钱不算盈利。减的上限和转去现货一样 */
+/** 加减资金：不用重置，本金跟着变，加进来的钱不算盈利。减的上限和转去现货一样 */
 function Funds({ acc, onDone, onCancel }: { acc: PaperAccount; onDone: (principal: string) => void; onCancel: () => void }) {
   const t = useT()
   const [dir, setDir] = useState<'add' | 'sub'>('add')

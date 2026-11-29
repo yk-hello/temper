@@ -155,7 +155,7 @@ func markLiq(p *StressPos, dir, x int) {
 	}
 }
 
-// ScenarioPos 历史情景里一个仓位的结果（18 第 10.3 条）。
+// ScenarioPos 历史情景里一个仓位的结果。
 type ScenarioPos struct {
 	Instrument string          `json:"instrument"`
 	Side       string          `json:"side"`

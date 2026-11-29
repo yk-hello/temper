@@ -22,7 +22,7 @@ const (
 	refreshMax = int64(15 * 60_000) // 价格没怎么动，也隔这么久补一次
 )
 
-// 保留 30 天（D81）。
+// 保留 30 天。
 const keepDays = 30
 
 const schema = `

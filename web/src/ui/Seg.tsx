@@ -1,5 +1,6 @@
 // 分段选择：选中底块从旧选项滑到新选项（不是瞬间切换），让人看清"从哪儿换到了哪儿"。
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useOverflowFade } from '../lib/overflow'
 
 interface Props<T extends string> {
   options: { value: T; label: ReactNode }[]
@@ -23,21 +24,7 @@ export function Seg<T extends string>({ options, value, onChange, label }: Props
     return () => ro.disconnect()
   }, [value])
   useLayoutEffect(() => { if (ind) requestAnimationFrame(() => { first.current = false }) }, [ind])
-  // 放不下、可以横着滑的时候，被挡住的那一头渐隐（不然半个字露在边上，像坏了）
-  useLayoutEffect(() => {
-    const b = box.current
-    if (!b) return
-    const mark = () => {
-      const l = b.scrollLeft > 1, r = b.scrollLeft + b.clientWidth < b.scrollWidth - 1
-      const v = (l ? 'l' : '') + (r ? 'r' : '')
-      if ((b.dataset.ov ?? '') !== v) { if (v) b.dataset.ov = v; else delete b.dataset.ov }
-    }
-    mark()
-    b.addEventListener('scroll', mark, { passive: true })
-    const ro = new ResizeObserver(mark)
-    ro.observe(b)
-    return () => { b.removeEventListener('scroll', mark); ro.disconnect() }
-  }, [options.length])
+  useOverflowFade(box, options.length) // 放不下、可以横着滑的时候，被挡住的那一头渐隐
   return (
     <div className="seg" role="group" aria-label={label} ref={box}>
       {ind && <span className={`seg-ind ${first.current ? 'no-anim' : ''}`} style={{ transform: `translateX(${ind.x - 2}px)`, width: ind.w }} />}

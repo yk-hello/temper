@@ -21,7 +21,7 @@ type Claude struct {
 	Key    string
 	Model  string // 留空用 claude-opus-5-5
 	Base   string
-	Effort string // 思考程度（D112）：空 = 不传（模型自己的默认档）；none / low / medium / high / xhigh
+	Effort string // 思考程度：空 = 不传（模型自己的默认档）；none / low / medium / high / xhigh
 	HTTP   *http.Client
 }
 

@@ -1,5 +1,5 @@
-// Package algo 算法单（D83 第 12 条）：跟踪止损、TWAP、追价，加上一次下多张的分批挂单、多级止盈、一键反手；
-// 18 第 9.5 条加了冰山单（一次只挂一小张，成交完再挂下一张）和按成交量比例下单（市场每成交 100，自己跟着成交几）。
+// Package algo 算法单：跟踪止损、TWAP、追价，加上一次下多张的分批挂单、多级止盈、一键反手；
+// 加了冰山单（一次只挂一小张，成交完再挂下一张）和按成交量比例下单（市场每成交 100，自己跟着成交几）。
 // 都是用户自己下的，所以来源写 manual：纪律锁照样查，机器人照样让路。
 package algo
 
@@ -153,7 +153,7 @@ func (m *Manager) volOf(inst string) decimal.Decimal {
 	return m.vol[inst]
 }
 
-// lockedFor 锁定期间不开会加仓的算法单（只减仓的照常，和手动下单一样，D07）。
+// lockedFor 锁定期间不开会加仓的算法单（只减仓的照常，和手动下单一样）。
 func (m *Manager) lockedFor(acct int64, inst, side string, qty decimal.Decimal, reduce bool) error {
 	if m.Locked == nil || reduce {
 		return nil
@@ -323,7 +323,7 @@ func (m *Manager) StartChase(user, acct int64, inst, side string, qty, maxDist d
 	return &cp, nil
 }
 
-// StartIceberg 冰山单（18 第 9.5 条）：总数量拆成 count 张，在 price 一次只挂一张，成交完再挂下一张，盘口上只看得到一小张。
+// StartIceberg 冰山单：总数量拆成 count 张，在 price 一次只挂一张，成交完再挂下一张，盘口上只看得到一小张。
 func (m *Manager) StartIceberg(user, acct int64, inst, side string, qty, price decimal.Decimal, count int, reduce bool) (*Algo, error) {
 	if side != "buy" && side != "sell" {
 		return nil, rej("BAD_REQUEST")
@@ -412,7 +412,7 @@ func (m *Manager) stepIceberg(a *Algo) {
 	}
 }
 
-// StartPOV 按成交量比例下单（18 第 9.5 条）：市场每成交 100，自己跟着下 pct；最长 minutes 分钟，到时没下完就停。
+// StartPOV 按成交量比例下单：市场每成交 100，自己跟着下 pct；最长 minutes 分钟，到时没下完就停。
 // limit 不为 0 时，价格超过它的那一段不跟（也不补）。
 func (m *Manager) StartPOV(user, acct int64, inst, side string, qty, pct decimal.Decimal, minutes int, limit decimal.Decimal, reduce bool) (*Algo, error) {
 	if side != "buy" && side != "sell" {

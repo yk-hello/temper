@@ -36,7 +36,7 @@ type NoticeSnap struct {
 	Seq        int64
 	Kind, Inst string
 	Px, Loss   float64
-	Partial    string // 部分强平平掉的数量（D103）；空 = 全部强平
+	Partial    string // 部分强平平掉的数量；空 = 全部强平
 }
 
 // Snap 一个账户此刻的样子。

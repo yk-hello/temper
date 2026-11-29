@@ -1,7 +1,7 @@
 // Package follow 是跟随层（模块 3）：把模型组合的目标权重，按用户自己设的金额和风控，
-// 换算成他账户里的订单。订单走 trading 引擎，来源标 follow，手续费和资金费和手动单一样（D74）。
+// 换算成他账户里的订单。订单走 trading 引擎，来源标 follow，手续费和资金费和手动单一样。
 //
-// 用户自己开启、随时能停（D75 第 23 条）。所有状态变化都是只追加的事件，重启后重放（3.10）。
+// 用户自己开启、随时能停。所有状态变化都是只追加的事件，重启后重放（3.10）。
 package follow
 
 import (
@@ -17,21 +17,21 @@ const (
 	// 停止的原因
 	ReasonUser     = "user"     // 用户停止并平仓
 	ReasonKeep     = "keep"     // 用户停止，仓位留给自己
-	ReasonMaxLoss  = "max_loss" // 亏到最大亏损，自动平仓并停止（D75 第 15 条）
+	ReasonMaxLoss  = "max_loss" // 亏到最大亏损，自动平仓并停止
 	ReasonArchived = "archived" // 账户被重置
 )
 
-// 默认值（D75 第 14 条）
+// 默认值
 var (
 	DefaultMaxLoss     = decimal.RequireFromString("0.2")
 	DefaultMaxLeverage = 3
 	DefaultPerInst     = decimal.NewFromInt(1)
-	MinRatio           = decimal.RequireFromString("0.1") // 跟随比例（18 第 6.6 条）：策略仓位的多少倍
+	MinRatio           = decimal.RequireFromString("0.1") // 跟随比例：策略仓位的多少倍
 	MaxRatio           = decimal.NewFromInt(3)
 	MinAlloc           = decimal.NewFromInt(100) // 再小，BTC 的最小下单金额（100 USDT）都够不上
 	MaxLeverageLimit   = 20
 	PaperInitialName   = map[string]string{"zh": "策略跟随", "en": "Strategy follow"}
-	// 18 第 5.8 条以前自动建的账户叫这个名字，还认
+	// 以前自动建的账户叫这个名字，还认
 	oldInitialNames = []string{"AI 跟随", "AI Follow"}
 )
 
@@ -42,7 +42,7 @@ type Params struct {
 	MaxLeverage int             `json:"max_leverage"` // 杠杆上限：总仓位不超过分配金额的这么多倍，也是下单用的杠杆
 	PerInst     decimal.Decimal `json:"per_inst"`     // 单品种上限，占分配金额的比例
 	Blacklist   []string        `json:"blacklist"`    // 不跟的品种
-	// Ratio 跟随比例（18 第 6.6 条）：策略的目标仓位（占资金的比例）乘这个数。1 = 策略用 40% 你也用分配金额的 40%；
+	// Ratio 跟随比例：策略的目标仓位（占资金的比例）乘这个数。1 = 策略用 40% 你也用分配金额的 40%；
 	// 0.5 = 20%。杠杆上限、单品种上限照样管着。以前的记录里没有这一项，按 1 算。
 	Ratio decimal.Decimal `json:"ratio"`
 }
@@ -76,7 +76,7 @@ type Follow struct {
 	Started     int64            `json:"started"`
 	Stopped     int64            `json:"stopped,omitempty"`
 	Insts       map[string]bool  `json:"-"`      // 跟随下过单的品种
-	Manual      map[string]int64 `json:"manual"` // 手动管理的品种 → 什么时候转的（D80）
+	Manual      map[string]int64 `json:"manual"` // 手动管理的品种 → 什么时候转的
 }
 
 func (f *Follow) running() bool { return f.Status == StActive || f.Status == StPaused }

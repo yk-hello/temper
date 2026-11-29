@@ -1,4 +1,4 @@
-// 钱包登录（SIWE / EIP-4361，D52）。只签纯文字消息，不发交易、不要授权。
+// 钱包登录（SIWE / EIP-4361）。只签纯文字消息，不发交易、不要授权。
 // 流程：向服务器要一次性随机码 → 钱包连接 → 拼标准登录消息 → personal_sign → 服务器校验。
 import { keccak_256 } from '@noble/hashes/sha3'
 import { api } from './session'

@@ -1,6 +1,6 @@
-// Package live 实盘：用户把自己的交易所账号接进来（D89）。现在接币安 U 本位合约。
+// Package live 实盘：用户把自己的交易所账号接进来。现在接币安 U 本位合约。
 //
-// 规矩（D90）：
+// 规矩：
 //   - 钱永远在用户自己的交易所账户里，系统不经手。代码里没有提现、转账；密钥开了提现或划转权限就拒绝保存。
 //   - 密钥加密存（AES-256-GCM，主密钥 QS_MASTER_KEY 不进数据库），界面只显示头尾几位。
 //   - 账户、仓位、委托以交易所为准：这里只是镜像，收到交易所的推送就重新读一遍，另外每 10 秒对一次账。
@@ -88,7 +88,7 @@ create table if not exists live_fills (
   primary key (account, symbol, trade_id)
 );
 create index if not exists live_fills_t on live_fills (account, t);
--- 下单前要不要弹确认（D96：默认要，可以关，关要二级密码）
+-- 下单前要不要弹确认（默认要，可以关，关要二级密码）
 alter table live_accounts add column if not exists confirm boolean not null default true;
 alter table live_fills add column if not exists seq bigserial;
 create table if not exists live_funding (
@@ -129,7 +129,7 @@ type Store struct {
 
 // MasterFromEnv 加密交易所密钥、策略密钥用的主密钥（32 字节）。
 //   - QS_MASTER_KEY（base64）配了就用它；写错了返回 nil（不悄悄换一把：换了以前存的密钥就解不开了）
-//   - 没配时看 QS_MASTER_KEY_FILE：文件在就读；不在就生成一把写进去（一条命令启动时不用手工配，D100）。
+//   - 没配时看 QS_MASTER_KEY_FILE：文件在就读；不在就生成一把写进去（一条命令启动时不用手工配）。
 //     文件坏了也返回 nil，不覆盖。这个文件要备份：丢了只能重新接入密钥。
 //   - 都没有返回 nil：实盘和自助建策略关着，界面写明怎么开。
 func MasterFromEnv() []byte {
@@ -317,7 +317,7 @@ type Account struct {
 	KeyID   int64  `json:"key_id"`
 	Name    string `json:"name"`
 	Armed   bool   `json:"armed"`
-	Confirm bool   `json:"confirm"` // 下单前弹确认（D96）
+	Confirm bool   `json:"confirm"` // 下单前弹确认
 	Created int64  `json:"created"`
 }
 
@@ -382,7 +382,7 @@ func (s *Store) OwnedArmed(ctx context.Context, user, acct int64) (owned, armed 
 }
 
 // DisarmAll 这个人的交易所账户全部回到"未开启"：开新仓要用二级密码重新开启，减仓、平仓、止盈止损照常
-// （D107：二级密码被重置以后）。
+// （二级密码被重置以后）。
 func (s *Store) DisarmAll(ctx context.Context, user int64) error {
 	_, err := s.pool.Exec(ctx, `update live_accounts set armed=false where usr=$1 and archived_at is null`, user)
 	return err

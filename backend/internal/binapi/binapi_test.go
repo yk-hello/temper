@@ -237,7 +237,7 @@ func TestUserStream(t *testing.T) {
 	t.Fatalf("没收到成交和账户变化的推送：%+v", got)
 }
 
-// D103：现成的币安程序发 GTD、priceMatch、priceProtect，模拟盘按币安的规则处理。
+// 现成的币安程序发 GTD、priceMatch、priceProtect，模拟盘按币安的规则处理。
 func TestBinanceExtraRules(t *testing.T) {
 	e := newEnv(t)
 	ctx := context.Background()

@@ -59,7 +59,7 @@ ok(await p.locator('.cn-ev').count() > 0, '有动作流')
 ok(/≤\d+(秒|分)/.test(await p.locator('.cn-ev').first().innerText()), '每条动作写明数据延迟')
 ok(await p.locator('.cn-pnl-row').count() === 8, '盈亏分布 8 行')
 ok(/多单 \d+% 浮亏，空单 \d+% 浮亏/.test(await p.locator('.cn-pnl .cn-head').innerText()), '盈亏分布写结论')
-ok(!/大户|聪明钱/.test(await p.locator('.cn-wrap').innerText()), '不写大户、聪明钱（D64）')
+ok(!/大户|聪明钱/.test(await p.locator('.cn-wrap').innerText()), '不写大户、聪明钱')
 await p.screenshot({ path: `${OUT}/chain-ov.png` })
 // 悬停读数
 const box = await p.locator('.cn-map canvas').boundingBox()

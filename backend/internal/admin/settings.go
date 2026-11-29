@@ -30,7 +30,7 @@ type Field struct {
 	Secret bool   `json:"secret"`
 }
 
-// Fields 能在管理后台改的设置。分组：mail 发信邮箱、tg Telegram、data 数据源密钥。AI 复盘点评是一张厂商列表，单独存（aiproviders.go，D112）。
+// Fields 能在管理后台改的设置。分组：mail 发信邮箱、tg Telegram、data 数据源密钥。AI 复盘点评是一张厂商列表，单独存（aiproviders.go）。
 var Fields = []Field{
 	{"mail.host", "mail", "SMTP_HOST", false},
 	{"mail.port", "mail", "SMTP_PORT", false},

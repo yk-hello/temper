@@ -1,4 +1,4 @@
-// 交易所账户（D89）：用户接自己的币安 U 本位合约账户。钱一直在用户自己的交易所账户里，这里不经手（D90）。
+// 交易所账户：用户接自己的币安 U 本位合约账户。钱一直在用户自己的交易所账户里，这里不经手。
 // 保存密钥前后端先查权限：开了提现或划转的密钥直接拒绝；账户要是单向持仓。保存、开启下单、删除都要二级密码。
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { useT, errText, fmtTime, type Key } from '../lib/i18n'
@@ -132,7 +132,7 @@ function AddKey({ envs, twoFA, onDone, onCancel }: { envs: LiveEnv[]; twoFA: boo
       </ol>
       {envs.length > 1 && <Seg label={t('live.col.env')} value={env} onChange={setEnv} options={envs.map((x) => ({ value: x, label: t(`live.env.${x}` as Key) }))} />}
       {env === 'testnet' && <p className="lv-note">{t('live.testnetNote')}</p>}
-      {/* 接真钱前提示开二次验证（D107）：二级密码现在输登录密码就能重置，知道你登录密码的人挡不住，挡他的是二次验证 */}
+      {/* 接真钱前提示开二次验证：二级密码现在输登录密码就能重置，知道你登录密码的人挡不住，挡他的是二次验证 */}
       {env === 'main' && !twoFA && (
         <p className="lv-note" data-live-2fa-note>{t('live.mainNo2fa')} <button type="button" className="au-link" onClick={() => { onCancel(); document.querySelector('[data-sec="security"]')?.scrollIntoView({ block: 'center' }) }}>{t('live.go2fa')}</button></p>
       )}
@@ -208,7 +208,7 @@ function Stop({ acct, keyLabel, onDone, onCancel }: { acct: LiveAcct; keyLabel?:
   )
 }
 
-/** 关掉实盘下单确认：要二级密码（D96） */
+/** 关掉实盘下单确认：要二级密码 */
 function NoConfirm({ acct, onDone, onCancel }: { acct: LiveAcct; onDone: () => void; onCancel: () => void }) {
   const t = useT()
   const [pw, setPw] = useState('')

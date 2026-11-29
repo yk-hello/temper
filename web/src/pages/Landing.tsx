@@ -1,5 +1,5 @@
-// 落地页（3.15、3.16，D79）：没登录先看到它。一屏不滚动，用标签切换：全市场方块图、强平分布，都是真实画面。
-// 原来的示例仓位、策略净值两个标签去掉了：不做宣传（D90 第 4 条）。
+// 落地页（3.15、3.16）：没登录先看到它。一屏不滚动，用标签切换：全市场方块图、强平分布，都是真实画面。
+// 原来的示例仓位、策略净值两个标签去掉了：不做宣传。
 // 全市场页（导航"市场"）是同一张方块图，占满整页。
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useT, tr, fmtCompactL, type Key } from '../lib/i18n'
@@ -27,7 +27,7 @@ import '../styles/ai.css'
 import '../styles/landing.css'
 import { locDec } from '../lib/tz'
 
-/** 点一块：方块放大过渡成它的交易页。页面和数据立刻切过去，这层动画只是给眼睛看的（D68）。 */
+/** 点一块：方块放大过渡成它的交易页。页面和数据立刻切过去，这层动画只是给眼睛看的。 */
 export function pickCoin(n: MapNode, at: PickAt) {
   const url = `trade&i=${encodeURIComponent(n.i)}`
   if (!reducedMotion()) {
@@ -83,7 +83,7 @@ function MapStrip({ snap }: { snap: MapSnap | null }) {
   )
 }
 
-type Tab = 'map' | 'liq' // 示例仓位、策略净值两个标签去掉了：不做宣传（D90 第 4 条）
+type Tab = 'map' | 'liq' // 示例仓位、策略净值两个标签去掉了：不做宣传
 
 export default function Landing() {
   const t = useT()
@@ -115,7 +115,7 @@ export default function Landing() {
 }
 
 /** 全市场页（导航"市场"）：同一张方块图。跟随中的人，AI 的持仓用瞄准框标出来 */
-// 3D 地形只在开屏（首页第一屏）出现，这里不再有地形页（D87，用户 2026-11-09）
+// 3D 地形只在开屏（首页第一屏）出现，这里不再有地形页（用户 2026-11-09）
 type OvTab = 'map' | 'today' | 'screen' | 'heat' | 'flow' | 'chain' | 'venues' | 'system'
 const TodayTab = lazy(() => import('./market/Today').then((m) => ({ default: m.Today })))
 const ScreenTab = lazy(() => import('./market/Screener').then((m) => ({ default: m.Screener })))

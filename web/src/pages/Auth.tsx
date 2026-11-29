@@ -24,9 +24,9 @@ export default function Auth() {
   const s = useSession()
   const [mode, setMode] = useState<Mode>(() => (new URLSearchParams(location.search).get('mode') === 'register' ? 'register' : 'login'))
   const [verify, setVerify] = useState<{ email: string; dev?: string } | null>(null)
-  const [tfa, setTfa] = useState<string | null>(null) // 二次验证：密码对了、还差验证码（18 第 6.2 条）
-  const [forgot, setForgot] = useState(false) // 忘记密码（1.12，D100）
-  // 注册关着时（"系统"页里关的，第一个账号以后默认关，D104），注册页直接说明，不让人白填
+  const [tfa, setTfa] = useState<string | null>(null) // 二次验证：密码对了、还差验证码
+  const [forgot, setForgot] = useState(false) // 忘记密码（1.12）
+  // 注册关着时（"系统"页里关的，第一个账号以后默认关），注册页直接说明，不让人白填
   const [regOpen, setRegOpen] = useState(true)
   useEffect(() => { api<{ open: boolean }>('GET', '/api/registration').then((r) => setRegOpen(r.open)).catch(() => undefined) }, [])
   // 没登录时在登录页按刷新：回到 3D 首页（用户 11-15："未登录账户刷新应该切回 3D 页面"）。
@@ -91,7 +91,7 @@ export default function Auth() {
   )
 }
 
-/** 忘记密码（1.12、D113）：输账户名，验证码发到这个账户绑定的邮箱；没绑邮箱、这台没配发信邮箱时用本机命令。
+/** 忘记密码（1.12）：输账户名，验证码发到这个账户绑定的邮箱；没绑邮箱、这台没配发信邮箱时用本机命令。
  *  账户名有没有注册、绑没绑邮箱，提示都一样（不暴露） */
 // 连接没加密（用 http 打开、又不是本机）：同一网络里的人能看到输入的密码和验证码（11-25，用户："加一个吧"）。
 // 本机 localhost、SSH 隧道、HTTPS 都算加密（浏览器自己的 isSecureContext）。
@@ -217,7 +217,7 @@ function EmailForm({ mode, onRegistered, onNeed2FA }: { mode: Mode; onRegistered
   const [err, setErr] = useState<{ field?: 'email' | 'pw'; code: string } | null>(null)
   const tried = useRef(false)
 
-  // 本地先检查（提交过一次以后，边输边提示）。账户名（D113）：2–64 个字，不能有空格
+  // 本地先检查（提交过一次以后，边输边提示）。账户名：2–64 个字，不能有空格
   const localErr = (): typeof err => {
     const n = [...email.trim()].length
     if (n < 2 || n > 64 || /\s/.test(email.trim())) return { field: 'email', code: 'BAD_NAME' }

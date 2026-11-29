@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       db:
-        image: timescale/timescaledb:latest-pg16
+        image: timescale/timescaledb:2.32.1-pg16   # 和根目录 compose.yaml 同一个版本
         env:
           POSTGRES_USER: qs
           POSTGRES_PASSWORD: test

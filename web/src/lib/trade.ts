@@ -14,7 +14,7 @@ export interface Spec {
 export interface Order {
   id: string; instrument: string; side: 'buy' | 'sell'; type: 'market' | 'limit' | 'stop_market' | 'take_profit_market' | 'cond_market' | 'cond_limit'; tif?: string
   trigger_by?: 'mark' | 'last' | 'index'; trigger_dir?: 'up' | 'down'
-  /** 币安的另外几条规则（D103）：GTD 到期时刻、条件单价格保护、按盘口定的价 */
+  /** 币安的另外几条规则：GTD 到期时刻、条件单价格保护、按盘口定的价 */
   good_till?: number; price_protect?: boolean; price_match?: string
   price: string; trigger_px: string; qty: string; filled: string; avg_px: string; fee: string; reduce_only: boolean; close_position: boolean
   tp: string; sl: string; status: string; reason?: string; source: string; parent?: string; created: number; updated: number
@@ -208,7 +208,7 @@ export async function act<T>(method: string, path: string, body?: unknown): Prom
 
 // ---------- 下单区共享状态（点盘口价格填进下单价；B / S 快捷键切换方向） ----------
 
-/** kind：图上右键选的是限价单还是条件单（18 第 6.5 条）；不给时按下单区现在的类型 */
+/** kind：图上右键选的是限价单还是条件单；不给时按下单区现在的类型 */
 export interface Ticket { price?: string; side?: 'buy' | 'sell'; kind?: 'limit' | 'cond'; n: number }
 let ticket: Ticket = { n: 0 }
 const ticketSubs = new Set<() => void>()

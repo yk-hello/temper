@@ -10,6 +10,16 @@ Each release is tagged `vX.Y.Z` on GitHub. To upgrade, stay on a version or go b
 
 - 网页镜像 `qs-web` 的打包（`npm ci`、`vite build`）只在构建机器自己的架构上跑一次，再放进各架构的 nginx 镜像。v0.1.0 发布时 arm64 那一路在模拟环境里打包，6 小时没跑完被 GitHub 停掉，所以 v0.1.0 只有后端镜像 `qs-backend`，没有 `qs-web`；从源码构建（`docker compose up -d`）不受影响。
   The web image `qs-web` now runs its build step (`npm ci`, `vite build`) once on the build machine's own architecture and copies the result into each architecture's nginx image. For v0.1.0 the arm64 build ran under emulation and was stopped by GitHub after 6 hours, so v0.1.0 has the backend image `qs-backend` but no `qs-web`; building from source (`docker compose up -d`) is unaffected.
+- 数据库镜像锁定为 `timescale/timescaledb:2.32.1-pg16`，不再用 `latest-pg16`：不同时间安装的人拿到同一个版本。已经装过的不用做什么：早先装的可能是更旧的 TimescaleDB（比如 2.31.0），2.32.1 镜像里也带着旧版本的扩展，原来的库照常打开、数据都在。
+  The database image is pinned to `timescale/timescaledb:2.32.1-pg16` instead of `latest-pg16`, so installs made at different times get the same version. Existing installs need no action: if yours started on an older TimescaleDB (for example 2.31.0), the 2.32.1 image still ships the older extension versions, so your database opens as before with all its data.
+- K 线图上的经济事件旗子（PCE、FOMC 这些）不再盖住自己的止盈、止损、挂单标签：碰到时顺着虚线往下让开；虚线和淡带子画在标签下面。原来窗口较窄时，旗子会压住止盈价，读起来像别的数字。
+  Economic event flags on the candle chart (PCE, FOMC, …) no longer cover your take-profit, stop-loss and order labels: a flag moves down its dashed line when it would overlap, and the line and band are drawn beneath the labels. Before, on narrower windows a flag could sit on top of a take-profit price and make it read as a different number.
+- K 线图开着"链上爆仓"、图又比较窄（比如 1024 宽的窗口）时，左上角自己的止盈、止损标签会压住链上强平聚集区标签（"涨到 64,667（+9.8%）会爆 58.8M 空单"）的开头。现在聚集区标签碰到别的标签会左右让开，让不开就上下错开一行；没碰到时位置不变。经济事件旗子也会让开图上的大户持仓标签（"空 702 BTC"）。
+  With the Liq map overlay on and a narrow chart (for example a 1024-pixel-wide window), your take-profit and stop-loss labels at the top left could cover the start of a liquidation-cluster label ("Up to 64,667 (+9.8%): 58.8M shorts liquidated"). Cluster labels now move sideways around other labels, or one row up or down when there is no room, and stay where they were when nothing is in the way. Economic event flags also move around whale position labels ("Short 702 BTC").
+- 手机上交易页顶部那排数字（标记价格、资金费率、24 小时成交额……）可以左右滑，现在被挡住的一头会渐隐，看得出后面还有。
+  On phones, the row of figures at the top of the trade page (mark price, funding, 24h volume, …) scrolls sideways; its hidden end now fades out so you can tell there is more.
+- 代码注释里去掉了指向内部文档的决策编号，公开仓库里查不到那些文档，留着只会让人看不懂。
+  Code comments no longer carry decision numbers that point to internal documents outside this repository.
 
 ## [0.1.0] - 2026-11-28
 

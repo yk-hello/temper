@@ -1,6 +1,6 @@
 // "系统"页（以前叫管理后台）：全局停机、系统设置、注册方式、这台的账号、策略、操作记录。
-// D104 独立使用：一台装的东西是一个人自己用的，登录的账号都能进，没有角色，谁也管不了别人的账号。
-// 停机往上调不要二级密码（出事时要快），其余改动都要。没有收费、没有资金操作（D90）。
+// 独立使用：一台装的东西是一个人自己用的，登录的账号都能进，没有角色，谁也管不了别人的账号。
+// 停机往上调不要二级密码（出事时要快），其余改动都要。没有收费、没有资金操作。
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { useT, useLang, errText, fmtTime, type Key } from '../lib/i18n'
 import { api, ApiError, useSession, type User } from '../lib/session'
@@ -140,7 +140,7 @@ function HaltSection({ ov, setAsk, after }: { ov: Overview; setAsk: (a: Ask) => 
 }
 
 // ---------- 这台的账号 ----------
-// 只是列出来：没有角色，也不能动别人的账号（D104）。注册关着时在这里添加账号。
+// 只是列出来：没有角色，也不能动别人的账号。注册关着时在这里添加账号。
 
 function Users({ ov, user, onAdd }: { ov: Overview; user: User; onAdd: () => void }) {
   const t = useT()
@@ -260,7 +260,7 @@ function Log({ list }: { list: Entry[] }) {
     const d = e.detail ?? {}
     switch (e.action) {
       case 'halt': return t(`adm.lg.halt${e.target}` as Key, { reason: d.reason ? `（${String(d.reason)}）` : '', n: String(d.cancelled ?? 0) })
-      case 'role': return d.to === 'owner' ? t('adm.lg.owner', { who: e.target }) : t('adm.lg.role', { who: e.target, role: String(d.to) }) // 以前的记录（D104 之前有角色）
+      case 'role': return d.to === 'owner' ? t('adm.lg.owner', { who: e.target }) : t('adm.lg.role', { who: e.target, role: String(d.to) }) // 以前的记录（之前有角色）
       case 'registration': return t(e.target === 'admin' ? 'adm.lg.regAdmin' : 'adm.lg.regOpen')
       case 'user_add': return t('adm.lg.add', { who: e.target })
       case 'user_disable': return t('adm.lg.disable', { who: e.target })

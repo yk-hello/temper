@@ -1,6 +1,6 @@
 package main
 
-// 高光（D88）接到真正的引擎、交易日志、经济日历、链上扫描、爆仓流。
+// 高光接到真正的引擎、交易日志、经济日历、链上扫描、爆仓流。
 
 import (
 	"context"
@@ -53,7 +53,7 @@ func highlightSources(pool *pgxpool.Pool, trader *trading.Engine, desks *live.De
 				}
 			}
 			rows.Close()
-			// 实盘账户（D89）：起始资金按交易所的余额倒推（钱包 − 累计已实现 − 资金费 + 手续费）
+			// 实盘账户：起始资金按交易所的余额倒推（钱包 − 累计已实现 − 资金费 + 手续费）
 			if rows, err := pool.Query(ctx, `select id, usr from live_accounts where archived_at is null`); err == nil {
 				for rows.Next() {
 					var a highlight.Acct

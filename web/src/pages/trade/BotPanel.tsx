@@ -1,4 +1,4 @@
-// 机器人的参数面板和列表（D83 第 10 条）：面板是主体，每个值都能键入；图和面板实时同步，不碰图也能设完。
+// 机器人的参数面板和列表：面板是主体，每个值都能键入；图和面板实时同步，不碰图也能设完。
 // 旁边只写算好的数字：扣费后每格净赚、占用资金、最多亏多少、强平价。
 import { useEffect, useMemo, useState } from 'react'
 import { api, type PaperAccount } from '../../lib/session'

@@ -1,4 +1,4 @@
-// 现货下单区和资产列表（D83）。样式沿用合约下单区，少掉杠杆、保证金、强平。
+// 现货下单区和资产列表。样式沿用合约下单区，少掉杠杆、保证金、强平。
 import { HaltNote } from '../../ui/HaltNote'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { api, type PaperAccount } from '../../lib/session'

@@ -1,4 +1,4 @@
-// 复盘"自由透视"（18 第 10.5 条，D102）：用摩根大通开源的 Perspective（Apache-2.0，现在归 FINOS）把每笔平仓的交易
+// 复盘"自由透视"：用摩根大通开源的 Perspective（Apache-2.0，现在归 FINOS）把每笔平仓的交易
 // 按品种、方向、来源、预案、星期、开仓小时……随意拖着分组，看哪里赚、哪里亏。程序包有几 MB，只在打开这一页时才加载。
 // 布局记在这台设备的浏览器里。只摆数字，不做买卖判断。
 import { useEffect, useRef, useState } from 'react'

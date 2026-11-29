@@ -10,7 +10,7 @@
 
 services:
   db:
-    image: timescale/timescaledb:latest-pg16
+    image: timescale/timescaledb:2.32.1-pg16   # 锁定版本：什么时候装都拿到同一个数据库；要升级就改这里（只能往新改，旧版本读不了新版本写过的库）
     environment:
       POSTGRES_USER: qs
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-qs_local_dev}   # 数据库只在容器之间能连，不对外；放到公网的机器上还是建议改掉

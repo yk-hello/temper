@@ -1,4 +1,4 @@
-// Package signal 用户自己的信号（D48、D83）：TradingView 警报和 Webhook。
+// Package signal 用户自己的信号：TradingView 警报和 Webhook。
 // 格式比 qsig 简单，比如"做多 BTC 30%"。下单照样过平台风控（纪律锁、引擎优先级）。
 // 没有签名（TradingView 发不了），靠地址里的密钥：只存哈希，只在创建时显示一次。
 package signal
@@ -216,7 +216,7 @@ type Service struct {
 	// Owns 这个账户能不能绑信号（模拟账户和交易所账户）。没设置时只认模拟账户
 	Owns func(ctx context.Context, user, acct int64) bool
 	// RealMoney 交易所账户（真钱）：给它建信号地址要二级密码。地址里带着密钥，谁拿到谁就能从任何地方往这个账户下单，
-	// 坐到你电脑前的人建一个抄走，走了以后照样能用（D107 核对二级密码时发现）
+	// 坐到你电脑前的人建一个抄走，走了以后照样能用（核对二级密码时发现）
 	RealMoney func(acct int64) bool
 
 	// Received 收到的信号总数（系统控制台）

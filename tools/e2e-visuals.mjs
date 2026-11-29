@@ -80,7 +80,7 @@ await p.waitForTimeout(500)
 await fit('系统 790')
 await p.setViewportSize({ width: 1536, height: 730 })
 
-// 地形页去掉了：3D 地形只在开屏（D87），开屏的检查在后面
+// 地形页去掉了：3D 地形只在开屏，开屏的检查在后面
 
 // ---------- 经济事件 ----------
 const cal = await p.evaluate(async () => (await fetch('/api/calendar')).json())
@@ -122,7 +122,7 @@ await p.mouse.click(5, 300)
   ok(!a0.equals(await p.locator('.ab-screen').screenshot()), '光柱在动')
   const c0 = await p.locator('[data-ab-clock]').innerText()
   await p.waitForTimeout(1100)
-  ok(/^\d\d:\d\d:\d\d$/.test(c0) && c0 !== await p.locator('[data-ab-clock]').innerText(), `时钟走到秒、不显示毫秒（${c0}；D111）`)
+  ok(/^\d\d:\d\d:\d\d$/.test(c0) && c0 !== await p.locator('[data-ab-clock]').innerText(), `时钟走到秒、不显示毫秒（${c0}）`)
   const price0 = await p.locator('[data-ab-price]').innerText()
   await p.keyboard.press('2')
   await p.waitForFunction((x) => document.querySelector('[data-ab-price]').textContent !== x, price0, { timeout: 8000 }).catch(() => {})

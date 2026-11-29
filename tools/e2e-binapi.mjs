@@ -1,4 +1,4 @@
-// 和币安一样的接口（18 第 5.3 条）：界面上建一把模拟密钥，然后像外面的币安程序一样签名、下单、收推送。
+// 和币安一样的接口：界面上建一把模拟密钥，然后像外面的币安程序一样签名、下单、收推送。
 // 会注册账号、下单：只能对着测试环境跑（不要对着 8080）。
 // 用法：node tools/e2e-binapi.mjs <截图目录> [http://127.0.0.1:4173]
 import { chromium } from 'playwright'
@@ -36,7 +36,7 @@ await sec.scrollIntoViewIfNeeded()
 await sec.locator('[data-bnk-add]').click()
 const form = p.locator('[data-bnk-form]')
 await form.waitFor()
-ok(await form.locator('input[type="password"]').count() === 0, '建模拟账户的接口密钥不要二级密码（D107：只能动模拟账户）')
+ok(await form.locator('input[type="password"]').count() === 0, '建模拟账户的接口密钥不要二级密码（只能动模拟账户）')
 await form.locator('[data-bnk-ok]').click()
 const shown = p.locator('[data-bnk-shown]')
 await shown.waitFor()
@@ -100,7 +100,7 @@ await p.screenshot({ path: `${OUT}/bnk-02-list.png` })
 await sec.locator(`[data-bnk-row="${KEY}"] [data-bnk-revoke]`).click()
 const ask = p.locator('[data-bnk-ask]')
 await ask.waitFor()
-ok(await ask.locator('input[type="password"]').count() === 0, '删掉模拟账户的密钥不要二级密码（D107）')
+ok(await ask.locator('input[type="password"]').count() === 0, '删掉模拟账户的密钥不要二级密码')
 await ask.locator('[data-bnk-ask-ok]').click()
 await p.waitForTimeout(800)
 r = await signed('GET', '/fapi/v2/balance')

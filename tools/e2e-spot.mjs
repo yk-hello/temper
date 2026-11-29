@@ -1,4 +1,4 @@
-// 现货（D44、D83）：划转、下单、撤单、余额、界面。只对着测试环境跑。
+// 现货：划转、下单、撤单、余额、界面。只对着测试环境跑。
 //   node tools/e2e-spot.mjs <截图目录> <网址>
 import { chromium } from 'playwright'
 import { DEVICES } from './devices.mjs'

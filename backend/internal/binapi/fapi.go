@@ -774,7 +774,7 @@ func (s *Server) commission(rq *req) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	taker, maker, _ := s.E.FeesOf(rq.acct) // 这个模拟账户现在的费率（可以自己设，D103）
+	taker, maker, _ := s.E.FeesOf(rq.acct) // 这个模拟账户现在的费率（可以自己设）
 	return map[string]any{"symbol": symOf(inst), "makerCommissionRate": maker.StringFixed(4), "takerCommissionRate": taker.StringFixed(4)}, nil
 }
 
@@ -857,7 +857,7 @@ func (s *Server) buildOrder(rq *req, typ string) (r trading.OrderReq, closeKind 
 	r.ReduceOnly = q.Get("reduceOnly") == "true"
 	closePos := q.Get("closePosition") == "true"
 	tif := strings.ToUpper(q.Get("timeInForce"))
-	// 币安的另外几条（D103）：GTD 的有效期、按盘口定价、条件单价格保护
+	// 币安的另外几条：GTD 的有效期、按盘口定价、条件单价格保护
 	if tif == trading.GTD {
 		r.GoodTill, _ = strconv.ParseInt(q.Get("goodTillDate"), 10, 64)
 	}

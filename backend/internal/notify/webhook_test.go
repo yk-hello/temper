@@ -109,7 +109,7 @@ func TestWebhookPrivateBlocked(t *testing.T) {
 	}
 }
 
-// 18 第 8.5 条：Discord、Slack 的进站 Webhook 按它们的格式发；别的地址照原样
+// Discord、Slack 的进站 Webhook 按它们的格式发；别的地址照原样
 func TestShapeChatWebhooks(t *testing.T) {
 	body := payload(KFill, 1, map[string]string{"inst": "BTC-PERP"}, "成交：BTC 买入 1 @ 1 @everyone")
 	var m map[string]any

@@ -214,7 +214,7 @@ func (h *API) trades(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, h.Engine.Books.RecentTrades(h.Engine.Venue, inst, n))
 }
 
-// fees 改模拟账户的手续费率（D103）。实盘账户的费率是交易所定的，这里不能改。
+// fees 改模拟账户的手续费率。实盘账户的费率是交易所定的，这里不能改。
 func (h *API) fees(w http.ResponseWriter, r *http.Request, acct int64) {
 	if acct >= LiveBase {
 		writeErr(w, rej("NOT_PAPER"))
@@ -236,7 +236,7 @@ func (h *API) fees(w http.ResponseWriter, r *http.Request, acct int64) {
 	writeJSON(w, 200, map[string]any{"taker_fee": t, "maker_fee": m, "custom_fee": c})
 }
 
-// funds 模拟账户加减资金（D103）：正数加、负数减。引擎记账后同步本金到账户列表。
+// funds 模拟账户加减资金：正数加、负数减。引擎记账后同步本金到账户列表。
 func (h *API) funds(w http.ResponseWriter, r *http.Request, acct int64) {
 	if acct >= LiveBase {
 		writeErr(w, rej("NOT_PAPER"))

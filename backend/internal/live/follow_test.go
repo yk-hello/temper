@@ -14,7 +14,7 @@ import (
 	"qs/internal/trading"
 )
 
-// 18 第 5.2 条：策略跟随驱动交易所账户。走的是和模拟盘同一套跟随规则，单子发到（假）交易所。
+// 策略跟随驱动交易所账户。走的是和模拟盘同一套跟随规则，单子发到（假）交易所。
 
 type noPaper struct{}
 
@@ -73,7 +73,7 @@ func TestFollowOnLive(t *testing.T) {
 		t.Fatalf("没确认：%v", err)
 	}
 	armed = true
-	// D99：交易所账户只能跟自己的策略。没接上这项检查时一律不开
+	// 交易所账户只能跟自己的策略。没接上这项检查时一律不开
 	if _, err := m.Start(context.Background(), u, req); err == nil || err.Error() != "LIVE_OWN_STRATEGY" {
 		t.Fatalf("没接上策略归属检查：%v", err)
 	}
@@ -141,7 +141,7 @@ func TestFollowOnLive(t *testing.T) {
 	// 下单回复里不带均价（币安模拟交易实测就这样，11-16）：记录里的成交价、手续费照样是真的（按成交推送）
 	e.fake.NoAvgInReply = true
 	apply("a", "0.5", "immediate")
-	settle() // 交易所账户的单在它自己的队列里做（18 第 9.1 条）
+	settle() // 交易所账户的单在它自己的队列里做
 	if x := last(); x.State != "filled" || x.Filled.String() != "0.041" || x.Fee.Sign() <= 0 || x.AvgPx.Sign() <= 0 {
 		t.Fatalf("立刻执行：%+v", x)
 	}
@@ -205,7 +205,7 @@ func TestFollowOnLive(t *testing.T) {
 	}
 }
 
-// 18 第 9.1 条：交易所卡住（这里让假交易所每个请求慢 2 秒）时，模拟账户的跟随照样当场成交，查跟随状态也不等。
+// 交易所卡住（这里让假交易所每个请求慢 2 秒）时，模拟账户的跟随照样当场成交，查跟随状态也不等。
 type onePaper struct{ acct int64 }
 
 func (a onePaper) OwnsPaper(_ context.Context, _, acct int64) bool { return acct == a.acct }

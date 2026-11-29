@@ -106,7 +106,7 @@ func TestStressShortAndBeta(t *testing.T) {
 	eq(t, "没有仓位", r.Equity[at(t, r, -50)], D("10000"))
 }
 
-// 预检：开仓和加仓要过；减仓、平仓、止盈止损不过预检（D07）
+// 预检：开仓和加仓要过；减仓、平仓、止盈止损不过预检
 func TestGuardOnlyOnOpening(t *testing.T) {
 	x := newEnv(t)
 	x.market("BTC-PERP", "60000")
@@ -235,7 +235,7 @@ func TestFillsBySource(t *testing.T) {
 	}
 }
 
-// 历史情景（18 第 10.3 条）一次性动到位，结果要和压力测试同一格一致（同样的手算样例）
+// 历史情景一次性动到位，结果要和压力测试同一格一致（同样的手算样例）
 func TestScenarioMatchesStress(t *testing.T) {
 	x := newEnv(t)
 	x.market("BTC-PERP", "60000")

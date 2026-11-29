@@ -1,4 +1,4 @@
-// 实盘（D89）：用户接自己的币安 U 本位合约账户。钱在用户自己的交易所账户里，这里不经手（D90）。
+// 实盘：用户接自己的币安 U 本位合约账户。钱在用户自己的交易所账户里，这里不经手。
 import { useEffect, useSyncExternalStore } from 'react'
 import { api } from './session'
 

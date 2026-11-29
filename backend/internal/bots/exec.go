@@ -133,7 +133,7 @@ func bandOf(up, down decimal.Decimal) decimal.Decimal {
 	return b.Mul(decimal.RequireFromString("0.9"))
 }
 
-// Prepare 见 Exec：默认逐仓（D83）。
+// Prepare 见 Exec：默认逐仓。
 func (x *PerpExec) Prepare(acct int64, inst string, leverage int) error {
 	if leverage <= 0 {
 		leverage = 3

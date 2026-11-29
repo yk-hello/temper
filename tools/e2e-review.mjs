@@ -333,7 +333,7 @@ ok((await call(p, 'GET', `/api/journal/a/${A}/trades?origin=ai`)).b.trades.lengt
     await ori.click()
     await pa.waitForTimeout(600)
     ok(/没有策略跟随的交易/.test(await pa.locator('.rv-out').innerText()), '这个账户没有策略跟随的单：写明可以切账户')
-    // 换账户只在顶栏（D73）
+    // 换账户只在顶栏
     await pa.locator('[data-sw]').click()
     await pa.locator(`[data-sw-item="${fa}"]`).click()
     await pa.waitForSelector('.rv-table')

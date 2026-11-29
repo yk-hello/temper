@@ -2,7 +2,7 @@ package trading
 
 import "github.com/shopspring/decimal"
 
-// Desk 交易台：交易页、跟随、机器人下单时用的那一组操作。模拟盘是 *Engine；实盘是 live.Desk（D73：同一个界面，账户分模拟和实盘）。
+// Desk 交易台：交易页、跟随、机器人下单时用的那一组操作。模拟盘是 *Engine；实盘是 live.Desk（同一个界面，账户分模拟和实盘）。
 // 方法和参数和 Engine 一样，返回的结构也一样，界面不用分两套。
 type Desk interface {
 	View(acct int64) (*AccountView, error)

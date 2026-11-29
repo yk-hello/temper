@@ -1,5 +1,5 @@
 // Package store 把信号和模型组合的状态写进 PostgreSQL，重启后完整恢复（08 任务 4f）。
-// 持仓和钱在 trading 引擎的事件表里（D74）。
+// 持仓和钱在 trading 引擎的事件表里。
 //
 //   - ledger_entries：搬引擎之前的旧账本。留着不删，不再读写
 //   - strategy_accounts：每个策略在引擎里的系统账户（负数 id，和用户账户不冲突）
@@ -54,7 +54,7 @@ create table if not exists qsig_messages (
   reply        jsonb not null
 );
 create index if not exists qsig_messages_recent on qsig_messages (received_at desc);
--- 前向记录（D96）：收到的原始字节、上一环、这一环、写入顺序。之前的消息这几列是空的，链从加列之后开始
+-- 前向记录：收到的原始字节、上一环、这一环、写入顺序。之前的消息这几列是空的，链从加列之后开始
 alter table qsig_messages add column if not exists raw bytea;
 alter table qsig_messages add column if not exists prev_hash text;
 alter table qsig_messages add column if not exists chain_hash text;

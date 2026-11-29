@@ -16,7 +16,7 @@ import (
 	"github.com/anthropics/anthropic-sdk-go/v2/option"
 )
 
-// ListModels 问这家有哪些模型（系统页"获取模型列表"，D112，11-24 用户："还要下载模型……选择一个"）。
+// ListModels 问这家有哪些模型（系统页"获取模型列表"，11-24 用户："还要下载模型……选择一个"）。
 // OpenAI 兼容：GET {地址}/models；Claude：官方 SDK 的模型列表（自动翻页）。最多返回 500 个，按名字排好。
 // 错误里不带密钥（密钥只在请求头里）；对方返回的内容不进错误。
 func ListModels(ctx context.Context, format, key, base string, hc *http.Client) ([]string, error) {

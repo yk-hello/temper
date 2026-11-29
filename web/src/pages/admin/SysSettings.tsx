@@ -119,7 +119,7 @@ function MailGroup({ f, save }: GroupProps) {
   )
 }
 
-// ---------- AI 复盘点评：自定义厂商列表（D112，11-23，用户："主要就是自定义厂家，你可以参考 ccswitch 设计""其实只用做自定义厂商就好了"） ----------
+// ---------- AI 复盘点评：自定义厂商列表（11-23，用户："主要就是自定义厂家，你可以参考 ccswitch 设计""其实只用做自定义厂商就好了"） ----------
 // 每家：名字、接口格式、地址、密钥、模型、思考程度。同一时间用一家；每家能单独测试；加、改、切换、删都要二级密码。
 type Effort = '' | 'none' | 'low' | 'medium' | 'high' | 'xhigh'
 interface AiP { id: string; name: string; format: 'openai' | 'anthropic'; base: string; model: string; effort: Effort; key_hint?: string }

@@ -39,7 +39,7 @@ const ready = async (extra = () => true, ms = 20000) => {
 const nav = async (txt) => { await p.locator('header a, .bar a, nav a', { hasText: new RegExp(`^${txt}$`) }).first().click() }
 
 // ---------- 注册 ----------
-const email = `walk${Date.now()}` // 账户名（D113）；变量名沿用
+const email = `walk${Date.now()}` // 账户名；变量名沿用
 await step('注册', async () => {
   const t0 = Date.now()
   await p.goto(BASE + '/')
@@ -50,13 +50,13 @@ await step('注册', async () => {
   await p.locator('input[data-auth-name]').fill(email)
   await p.locator('input[type="password"]').fill(`Wz-${rnd()}${rnd()}`)
   await p.getByRole('button', { name: '注册', exact: true }).click()
-  // 注册只要账户名和密码（D113），注册完直接进去；第一个账号是所有者
+  // 注册只要账户名和密码，注册完直接进去；第一个账号是所有者
   await p.waitForSelector('.bar-user', { timeout: 15000 })
   const me0 = await p.evaluate(async () => (await fetch('/api/me', { headers: { 'X-QS-Client': 'web' } })).json())
   ok(me0.user?.name === email && me0.user?.owner === true && !me0.user?.email, '注册完直接进去，第一个账号是所有者', `进了 ${await p.evaluate(() => location.search || '/')}`)
 })
 
-// ---------- D105 独立使用：第一个账号以后别人注册不进来；"系统"页谁都一样 ----------
+// ---------- 独立使用：第一个账号以后别人注册不进来；"系统"页谁都一样 ----------
 await step('独立使用', async () => {
   const other = await browser.newContext({ locale: 'zh-CN' })
   const q = await other.newPage()

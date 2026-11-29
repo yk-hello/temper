@@ -90,7 +90,7 @@ export function Select<T extends string>({ value, options, onChange, label, clas
             <li key={o.value} id={`${id}-${i}`} role="option" aria-selected={o.value === value} className={i === active ? 'act' : ''}
               onPointerEnter={() => setActive(i)}
               // 下拉框放在 <label> 里时（价格旁边的"定价"、触发价旁边的"按什么价"），点选项会被当成点了标签，
-              // 浏览器把这一下转给标签里的按钮，下拉框又弹开、挡住下单按钮。取消默认动作就不会转（D103 检查时发现）
+              // 浏览器把这一下转给标签里的按钮，下拉框又弹开、挡住下单按钮。取消默认动作就不会转（检查时发现）
               onClick={(e) => { e.preventDefault(); pick(i) }}>
               <span className="sel-l">{o.label}</span>
               {o.hint && <span className="sel-h">{o.hint}</span>}

@@ -79,8 +79,8 @@ await owner.p.goto(BASE + '/?page=login')
 await owner.call('POST', '/api/auth/register', { email: OWNER, password: `ow-${rnd()}-${rnd()}` })
 const TP = 'tp-' + rnd()
 await owner.call('POST', '/api/me/trade-password', { new: TP })
-await owner.call('POST', '/api/me/bind-email', { email: OWNER }) // 注册只要账户名（D113）；测试邮件发到账户页绑定的邮箱
-ok((await owner.call('GET', '/api/me')).b?.user?.role === undefined, '账号信息里没有角色（D104 独立使用）')
+await owner.call('POST', '/api/me/bind-email', { email: OWNER }) // 注册只要账户名；测试邮件发到账户页绑定的邮箱
+ok((await owner.call('GET', '/api/me')).b?.user?.role === undefined, '账号信息里没有角色（独立使用）')
 
 const p = owner.p
 await p.goto(BASE + '/?page=admin')
@@ -125,7 +125,7 @@ ok(!!got, '收信端真的收到了测试邮件')
 ok(/sender@example\.com/.test(got?.head ?? ''), '发件人是网页里填的邮箱（不是配置文件里的）')
 await p.screenshot({ path: `${OUT}/sys-02-mail.png` })
 
-// AI 复盘点评：自定义厂商列表（D112，11-23）。加一家连不上的：测试失败的提示里不带密钥、说大白话；第一家加进来就用它
+// AI 复盘点评：自定义厂商列表（11-23）。加一家连不上的：测试失败的提示里不带密钥、说大白话；第一家加进来就用它
 await p.locator('[data-sys="ai"]').scrollIntoViewIfNeeded()
 const ai = p.locator('[data-sys="ai"]')
 const askPw = async () => {
@@ -235,7 +235,7 @@ await p.locator('[data-admin-ask-ok]').click()
 await p.waitForSelector('[data-admin-ask]', { state: 'detached' })
 ok(await until(async () => /配置文件/.test(await mail.locator('[data-sys-src]').innerText())), '清掉后：回到配置文件里的')
 
-// D113（11-24）：只有所有者能看、能改系统设置；后注册的账号连接口都调不了（里面是整套系统的密钥）
+// 只有所有者能看、能改系统设置；后注册的账号连接口都调不了（里面是整套系统的密钥）
 const adm = await mk()
 const ADM = `second${Date.now()}`
 await adm.p.goto(BASE + '/?page=login')

@@ -1,4 +1,4 @@
-/* 落地页和全市场方块图（3.15–3.16，D79）。整页不滚动：一屏，用标签切换。 */
+/* 落地页和全市场方块图（3.15–3.16）。整页不滚动：一屏，用标签切换。 */
 .lp { background: var(--chassis); height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
 
 .lp-head { flex: none; min-height: 40px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 16px; border-bottom: var(--hair) solid var(--rule); }

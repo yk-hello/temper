@@ -1,5 +1,5 @@
-// 12 项下单功能（D83）：跟踪止损、分批挂单、TWAP、一键反手、分批止盈、盈亏比计算、合并档位、点图下单、按指数价触发、追价、模板、点击交易；
-// 加上冰山单、按成交量比例下单（18 第 9.5 条）。
+// 12 项下单功能：跟踪止损、分批挂单、TWAP、一键反手、分批止盈、盈亏比计算、合并档位、点图下单、按指数价触发、追价、模板、点击交易；
+// 加上冰山单、按成交量比例下单。
 // 只对着测试环境跑。  node tools/e2e-algo.mjs <截图目录> <网址>
 import { chromium } from 'playwright'
 import { DEVICES } from './devices.mjs'
@@ -63,7 +63,7 @@ ok(!!chFin, `追价有结果（${chFin?.status} ${chFin?.reason ?? ''}，改价 
 ok(!chFin || chFin.status === 'done' || chFin.reason === 'CHASE_TOO_FAR', '要么成交，要么超过最大距离撤单')
 await flatten()
 
-// 3b. 冰山单（18 第 9.5 条）：盘口上一次只挂一张
+// 3b. 冰山单：盘口上一次只挂一张
 {
   const pxI = await lastPx()
   const icePx = (pxI * 0.996).toFixed(1)

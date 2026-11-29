@@ -1,5 +1,5 @@
 #!/bin/bash
-# 部署到用户电脑上的 8080（D69：不让用户点东西）。前端构建到另一个目录再覆盖 web/live，回归跑着时也能部署。
+# 部署到用户电脑上的 8080（不让用户点东西）。前端构建到另一个目录再覆盖 web/live，回归跑着时也能部署。
 # 用法：bash tools/dev/dep.sh [backend]     backend = 顺便让开发模式的后端重新编译
 . "$(dirname "$0")/_common.sh"
 sync_src

@@ -1,4 +1,4 @@
-// 邮件（D100、1.12、1.13、18 第 8.1–8.2 条）：注册验证码、忘记登录密码、忘了二级密码、管理员重置二级密码、通知邮件。
+// 邮件（1.12、1.13）：注册验证码、忘记登录密码、忘了二级密码、管理员重置二级密码、通知邮件。
 // 测试环境把信发到本机 2525 端口（tools/dev/restart.ps1），这个脚本在那里起一个收信端，看信是不是真的发出来了、内容对不对。
 // 开发模式同时开着，验证码也显示在页面上（两边的数应该一样）。
 // 第一个注册的人是所有者：对着刚清空的测试库跑（tools/dev/regress.sh mail）。不要对着 8080。
@@ -84,7 +84,7 @@ const call = (p, method, path, body) => p.evaluate(async ({ method, path, body }
 const shot = (p, name, el) => (el ? p.locator(el).first().screenshot({ path: `${OUT}/${name}.png` }) : p.screenshot({ path: `${OUT}/${name}.png` }))
 const devCode = async (p, scope) => (await until(async () => (await p.locator(`${scope} .au-note`).innerText()).match(/\d{6}/)?.[0])) ?? ''
 
-// 两个账号（D105 没有角色：权限一样）
+// 两个账号（没有角色：权限一样）
 const o = await newPage()
 await o.goto(BASE + '/?page=login')
 const OP = `ow-${rand()}-pass`, OTP = 'otp-' + rand()
@@ -94,7 +94,7 @@ await call(o, 'POST', '/api/me/trade-password', { new: OTP })
 const NAME = `mem${Date.now()}`, EMAIL = `${NAME}@example.com`, P1 = `m1-${rand()}-pass`, TP1 = 'tp1-' + rand()
 const m = await newPage()
 await m.goto(BASE + '/?page=login')
-// 注册只要账户名（D113），不发信；邮箱在账户页绑定
+// 注册只要账户名，不发信；邮箱在账户页绑定
 const r0 = await call(m, 'POST', '/api/auth/register', { name: NAME, password: P1 })
 ok(r0.s === 200 && !r0.b.dev_code && !r0.b.user.email, '注册只要账户名：不要邮箱、不发验证码')
 const reg = await call(m, 'POST', '/api/me/bind-email', { email: EMAIL })
@@ -148,7 +148,7 @@ const nob = await call(m, 'POST', '/api/auth/forgot', { name: NOBODY })
 await sleep(1200)
 ok(nob.s === 200 && nob.b.ok === true && inbox.length === n0, '没注册的账户名也回"发过去了"，实际不发信')
 
-// ---------- 忘了二级密码（D107）：输登录密码就能重置，不发验证码；所有设备退出；发一封安全提醒 ----------
+// ---------- 忘了二级密码：输登录密码就能重置，不发验证码；所有设备退出；发一封安全提醒 ----------
 await m.goto(BASE + '/?page=account')
 const tsec = m.locator('.ac-sec', { has: m.locator('h2', { hasText: '二级密码' }) })
 await tsec.waitFor()
@@ -171,7 +171,7 @@ ok(!!(await mailTo(EMAIL, /二级密码刚刚被重置/)), '发了一封安全�
 ok((await call(m, 'POST', '/api/auth/login', { name: NAME, password: P2 })).s === 200, '用登录密码重新登录')
 ok((await call(m, 'POST', '/api/me/trade-password', { old: TP2, new: 'tp3-' + rand() })).s === 200, '新的二级密码能用')
 
-// ---------- 通知邮件（18 第 8.2 条）：默认只开和钱、安全有关的几种；能一种一种关 ----------
+// ---------- 通知邮件：默认只开和钱、安全有关的几种；能一种一种关 ----------
 await m.goto(BASE + '/?page=account&sec=notify')
 const nsec = m.locator('[data-notify-sec]')
 await nsec.waitFor()
@@ -197,9 +197,9 @@ ok(inbox.filter((x) => x.to === EMAIL && /新设备登录/.test(x.subject)).leng
 const siteNote = (await call(m, 'GET', '/api/notify')).b.items.filter((x) => x.kind === 'login_new').length
 ok(siteNote >= 2, `站内通知照常（${siteNote} 条）：关邮件不影响别的渠道`)
 
-// ---------- D105 独立使用：谁也重置不了别人的二级密码（自己输登录密码重置，或者在部署的电脑上用本机命令） ----------
+// ---------- 独立使用：谁也重置不了别人的二级密码（自己输登录密码重置，或者在部署的电脑上用本机命令） ----------
 await o.goto(BASE + '/?page=admin')
-const row = o.locator('tr', { hasText: NAME }) // 账号表显示账户名（D113）
+const row = o.locator('tr', { hasText: NAME }) // 账号表显示账户名
 await row.waitFor()
 ok(await row.locator('button').count() === 0, '"系统"页的账号表里没有管别人的按钮')
 const rp = await call(o, 'POST', `/api/admin/users/${reg.b.user.id}/reset-trade-password`, { trade_password: OTP })

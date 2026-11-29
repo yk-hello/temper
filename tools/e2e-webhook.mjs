@@ -1,4 +1,4 @@
-// 对外 Webhook（18 第 6.3 条）：在本机起一个接收端，界面上填地址、拿签名密钥、发测试，再触发一次真的到价提醒，
+// 对外 Webhook：在本机起一个接收端，界面上填地址、拿签名密钥、发测试，再触发一次真的到价提醒，
 // 接收端验签名。会注册账号、改模拟价格：只能对着测试环境跑（要 QS_WEBHOOK_PRIVATE=1，tools/dev/restart.ps1 里开着）。
 // 用法：node tools/e2e-webhook.mjs <截图目录> [http://127.0.0.1:4173]
 import { chromium } from 'playwright'

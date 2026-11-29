@@ -41,7 +41,7 @@ func (e *Engine) apply(ev Event) error {
 	switch ev.Kind {
 	case "archive":
 		a.Archived = true
-	case "fund": // 加减资金（D103）：本金、钱包一起变，划转净额也记上（不算盈亏）
+	case "fund": // 加减资金：本金、钱包一起变，划转净额也记上（不算盈亏）
 		a.Wallet = a.Wallet.Add(*ev.Initial)
 		a.Initial = a.Initial.Add(*ev.Initial)
 		a.Transfers = a.Transfers.Add(*ev.Initial)
@@ -137,7 +137,7 @@ func (e *Engine) apply(ev Event) error {
 		}
 		n := Notice{Seq: ev.Seq, Time: ev.Time, Kind: "liquidation", Instrument: l.Instrument, Px: l.Mark, Amount: l.Amount, Loss: l.Loss, Qty: l.Qty}
 		if l.Partial {
-			n.Reason = "partial" // 部分强平（D103）：剩下的仓位还在
+			n.Reason = "partial" // 部分强平：剩下的仓位还在
 		}
 		a.notice(n)
 		return e.post(ev, "强平费", ledger.Line{Account: acCash, Amount: l.Amount.Neg()}, ledger.Line{Account: acLiq, Amount: l.Amount})

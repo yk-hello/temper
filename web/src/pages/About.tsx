@@ -1,4 +1,4 @@
-// 介绍页：一台频谱分析仪（D85）。不用登录，数字都是实时的，也没有收益数字。弱设备也跑得动。
+// 介绍页：一台频谱分析仪。不用登录，数字都是实时的，也没有收益数字。弱设备也跑得动。
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Analyzer, type AnalyzerRead } from '../charts/Analyzer'
 import { useT, fmtCompactL, listSep } from '../lib/i18n'

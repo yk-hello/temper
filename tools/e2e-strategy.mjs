@@ -1,4 +1,4 @@
-// 自助建策略（D96、18 第 5.1、5.4 条）走一遍：界面建策略、密钥只显示一次、用对外的示例脚本（Python）真的发信号、
+// 自助建策略走一遍：界面建策略、密钥只显示一次、用对外的示例脚本（Python）真的发信号、
 // 下载前向记录并用对外的验证脚本验、换密钥后旧的不认、吊销后都不认、策略名不能给别人用。
 // 会注册账号：只能对着测试环境跑（不要对着 8080）。要 Python 3。
 // 用法：node tools/e2e-strategy.mjs <截图目录> [http://127.0.0.1:4173]
@@ -72,7 +72,7 @@ ok(await form.locator('input').first().inputValue() === 'ab' && await form.locat
 const SID = `e2e-${rand().slice(0, 6)}`
 await form.locator('input').first().fill(SID)
 await form.locator('input').nth(1).fill('均线测试')
-ok(await form.locator('input[type="password"]').count() === 0, '新建策略不要二级密码（D107：新策略没人跟随，碰不到钱）')
+ok(await form.locator('input[type="password"]').count() === 0, '新建策略不要二级密码（新策略没人跟随，碰不到钱）')
 await form.locator('[data-mys-ok]').click()
 const shown = p.locator('[data-mys-shown]')
 await shown.waitFor()
@@ -95,7 +95,7 @@ const r2 = send(KEY, SECRET, SID, '0.15')
 ok(/^200 /.test(r2), '再发一条')
 const list = (await call(p, 'GET', '/api/strategies')).b
 ok(Array.isArray(list) && list.some((x) => x.strategy_id === SID), '策略页的列表里有它')
-// 18 第 8.4 条：自己的策略发了新目标，主人收到提醒（只提醒、不下单）；设置里写明
+// 自己的策略发了新目标，主人收到提醒（只提醒、不下单）；设置里写明
 const sn = await until(async () => (await call(p, 'GET', '/api/notify')).b.items.filter((x) => x.kind === 'strategy_signal' && x.params.strategy === SID))
 ok(!!sn && sn.length === 2 && /BTC-PERP:0\.15/.test(sn[0].params.targets), `策略每发一条，主人收到一条提醒（${sn?.length} 条，最新 ${sn?.[0]?.params.targets}）`)
 await p.locator('.bar-bell-btn').click()
@@ -126,7 +126,7 @@ await p.locator('[data-vr-th="days"]').fill('0')
 ok(!!(await until(async () => (await p.locator('[data-vr-row="vr.days"]').getAttribute('data-vr-ok')) === 'ok')), '门槛改成 0 天：变成达到')
 await p.locator('.ai-list').screenshot({ path: `${OUT}/st-04-report.png` })
 await p.locator('[data-vr-ths] button').click() // 恢复默认
-// 回测一致性（18 第 5.5 条）：收到的目标仓位导出成信号表，用同样的信号回测，和前向摆在一起
+// 回测一致性：收到的目标仓位导出成信号表，用同样的信号回测，和前向摆在一起
 const tableText = await p.evaluate(async (sid) => (await fetch(`/api/strategies/${sid}/signal-table`)).text(), SID)
 const tableRows = tableText.split('\n').filter((l) => l && !l.startsWith('#'))
 ok(tableRows.length >= 2 && tableRows.every((l) => /^\d{4}-\d\d-\d\dT[\d:]+Z,\{"instrument":"[A-Z]+-PERP","weight":-?[\d.]+\}$/.test(l)), `信号表：每行"时间,目标仓位"（${tableRows[0]}）`)

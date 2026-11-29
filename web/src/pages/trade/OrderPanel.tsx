@@ -50,7 +50,7 @@ interface Props {
 }
 
 
-/** GTD 有效多久（D103）：币安要求至少 10 分钟 */
+/** GTD 有效多久：币安要求至少 10 分钟 */
 type GtdFor = '1h' | '4h' | '24h' | '3d' | '7d'
 const GTD_MS: Record<GtdFor, number> = { '1h': 3_600_000, '4h': 14_400_000, '24h': 86_400_000, '3d': 259_200_000, '7d': 604_800_000 }
 /** 按盘口定价（币安 priceMatch）：对手价、排队价，第 1、5、10、20 档 */
@@ -72,7 +72,7 @@ export function OrderPanel(p: Props) {
   return <FollowOrTicket {...p} spec={p.spec} current={p.current} />
 }
 
-/** 当前账户在跟 AI：下单区换成 AI 状态和分配资金，能切回手动下单（D38，3.20） */
+/** 当前账户在跟 AI：下单区换成 AI 状态和分配资金，能切回手动下单（3.20） */
 function FollowOrTicket(p: Props & { spec: Spec; current: PaperAccount }) {
   const follows = useFollows()
   const f = follows?.find((x) => x.account === p.current.id && x.status !== 'stopped') ?? null
@@ -94,7 +94,7 @@ function Ticket({ inst, last, bid, ask, spec, view, current, follow, onBackToFol
   useEffect(() => { api<{ playbooks: { id: number; name: string }[] }>('GET', '/api/journal/playbooks').then((r) => setPlaybooks(r.playbooks)).catch(() => undefined) }, [])
   const [type, setType] = useState<'limit' | 'market' | 'cond'>('limit')
   const [tif, setTif] = useState('GTC')
-  const [gtd, setGtd] = useState<GtdFor>('24h') // GTD 有效多久（D103）
+  const [gtd, setGtd] = useState<GtdFor>('24h') // GTD 有效多久
   const [pm, setPm] = useState('') // 按盘口定价（币安 priceMatch）：空 = 自己填价格
   const [protect, setProtect] = useState(false) // 条件单和随单止盈止损的价格保护
   const [price, setPrice] = useState('')
@@ -240,8 +240,8 @@ function Ticket({ inst, last, bid, ask, spec, view, current, follow, onBackToFol
   const confirmKind = type === 'cond' ? 'cond' : type === 'market' ? 'market' : 'limit'
 
   const lat = useLatency(!current.live)
-  const rtt = rttOf(lat) // 模拟下单延迟（D94）：一次往返大约多少毫秒
-  const live = !!current.live // 实盘账户（D89）：每一笔都弹确认；分批、追价、TWAP 这类工具还只在模拟盘上
+  const rtt = rttOf(lat) // 模拟下单延迟：一次往返大约多少毫秒
+  const live = !!current.live // 实盘账户：每一笔都弹确认；分批、追价、TWAP 这类工具还只在模拟盘上
   const realMoney = live && (current.env ?? 'main') === 'main'
   const algoOn: AlgoMode = !live && ((type === 'limit' && (algo === 'scale' || algo === 'chase' || algo === 'iceberg')) || (type === 'market' && (algo === 'twap' || algo === 'pov'))) ? algo : 'none'
   const submit = async (e?: FormEvent, confirmed = false) => {
@@ -319,7 +319,7 @@ function Ticket({ inst, last, bid, ask, spec, view, current, follow, onBackToFol
           <a className="op-link" {...linkProps('risk')}>{t('disc.open')}</a>
         </div>
       )}
-      {/* 桌面上权益、已用保证金、保证金率在顶栏风险条（D38），这里只留下单时要看的；窄屏没有风险条，留权益、可用、保证金率 */}
+      {/* 桌面上权益、已用保证金、保证金率在顶栏风险条，这里只留下单时要看的；窄屏没有风险条，留权益、可用、保证金率 */}
       <div className="op-ro">
         <Ro h={t('hint.equity')} l={t('tr.equity')} v={<Money text={fmtAmt(view?.equity)} />} big cls="" wrap="op-n" />
         <Ro h={t('hint.available')} l={t('tr.available')} v={<Money text={fmtAmt(view?.available)} />} big />
@@ -468,7 +468,7 @@ function Ticket({ inst, last, bid, ask, spec, view, current, follow, onBackToFol
         {!live && rtt != null && <div data-op="latency"><dt title={t('lat.rowHint')}>{t('lat.row')}</dt><dd className="num">{t('lat.ms', { v: fmtMs(rtt) })}<small> {lat?.mode === 'measured' ? t('lat.measured') : t(`lat.r.${lat?.mode}` as 'lat.r.tokyo')}</small></dd></div>}
       </dl>
 
-      {/* 贴在下单按钮上：不管表单多长、屏幕多矮，下单前都看得到要花多少、会不会爆仓、为什么下不了（D75） */}
+      {/* 贴在下单按钮上：不管表单多长、屏幕多矮，下单前都看得到要花多少、会不会爆仓、为什么下不了 */}
       <TemplateBar current={() => ({ type, tif, unit, qty, pct, reduce, tpPct: '', slPct: '', algo, f: algoF })} onApply={(x: Template) => {
         setType(x.type); setTif(x.tif); setUnit(x.unit); setQty(x.qty); setPct(x.pct); setReduce(x.reduce); setAlgo(x.algo); setAlgoF(x.f)
       }} />
@@ -488,7 +488,7 @@ function Ticket({ inst, last, bid, ask, spec, view, current, follow, onBackToFol
         </dl>
         <button className={`op-submit ${side}`} disabled={busy || (live && !current.armed)} data-live-submit={live ? '' : undefined}>
           {busy && <span className="spin" aria-hidden />}
-          {/* 真钱的账户：按钮上写"实盘"（D73）；币安模拟交易是假钱，不写 */}
+          {/* 真钱的账户：按钮上写"实盘"；币安模拟交易是假钱，不写 */}
           {t(realMoney ? (type === 'cond' ? (side === 'buy' ? 'tr.submitLiveCondBuy' : 'tr.submitLiveCondSell') : side === 'buy' ? 'tr.submitLiveBuy' : 'tr.submitLiveSell')
             : type === 'cond' ? (side === 'buy' ? 'tr.submitCondBuy' : 'tr.submitCondSell') : side === 'buy' ? 'tr.submitBuy' : 'tr.submitSell', { base })}
           {prefs.keys && <kbd>Enter</kbd>}

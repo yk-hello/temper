@@ -1,4 +1,4 @@
-# 发布现成的 Docker 镜像（18 第 8.3 条）：推一个 v 开头的标签（比如 v0.1.0）时，构建后端和网页两个镜像，
+# 发布现成的 Docker 镜像：推一个 v 开头的标签（比如 v0.1.0）时，构建后端和网页两个镜像，
 # 推到这个仓库所属账号的 GitHub 容器仓库（ghcr.io/<账号>/qs-backend、qs-web），同时打上版本号和 latest。
 # 用的人在 .env 里写 QS_BACKEND_IMAGE、QS_WEB_IMAGE，再 docker compose pull && docker compose up -d，就不用在本机构建。
 # 仓库是私有的时候跳过；公开以后自动生效。不需要额外配置密钥（用 GitHub 自带的 GITHUB_TOKEN）。

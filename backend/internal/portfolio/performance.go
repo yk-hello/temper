@@ -227,7 +227,7 @@ func ComputeStats(initial, nav float64, points []NAVPoint, closed []Trade) Stats
 }
 
 // Performance 公开的战绩（GET /api/strategies/{id}/performance）。
-// 没开启服务的人也能看：净值、汇总、已平仓的每笔交易，不含理由、不含还没平的仓位（D75 第 17 条）。
+// 没开启服务的人也能看：净值、汇总、已平仓的每笔交易，不含理由、不含还没平的仓位。
 type Performance struct {
 	StrategyID string          `json:"strategy_id"`
 	Since      int64           `json:"since"`

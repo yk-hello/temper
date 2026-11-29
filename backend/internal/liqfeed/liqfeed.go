@@ -1,4 +1,4 @@
-// Package liqfeed 别家交易所的强平（18 第 10.2 条，D102）。币安的强平推送每个币每秒只推最大的一笔，看不全；
+// Package liqfeed 别家交易所的强平。币安的强平推送每个币每秒只推最大的一笔，看不全；
 // Bybit（allLiquidation）和 OKX（liquidation-orders）是官方公开的全量推送，合起来更接近真实的爆仓量。
 // 只要 USDT 本位永续、只要我们在看的那些币。断了自己重连。
 package liqfeed

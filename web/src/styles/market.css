@@ -1,4 +1,4 @@
-/* 行情页 v3 布局（D38）。整页铺满视口，各块之间是 1 物理像素的缝（机身颜色透出来）。 */
+/* 行情页 v3 布局。整页铺满视口，各块之间是 1 物理像素的缝（机身颜色透出来）。 */
 .mk-shell { height: 100vh; height: 100dvh; overflow: hidden; } /* 交易界面像桌面应用一样铺满窗口，整页永远不上下滚动；只有面板内部滚动 */
 .mk-note { margin: 0; }
 .mk {
@@ -188,7 +188,7 @@
   .mk-chart .display-tools > .icon-btn:last-child { order: 4; }
 }
 
-/* ---------- 可拖动的分隔线（D39） ---------- */
+/* ---------- 可拖动的分隔线 ---------- */
 .mk > .display { position: relative; }
 .split { position: absolute; z-index: 5; touch-action: none; }
 .split::after { content: ''; position: absolute; background: var(--white); opacity: 0; transition: opacity 140ms var(--ease); }
@@ -215,7 +215,7 @@ body.resizing-y, body.resizing-y * { cursor: row-resize !important; user-select:
 }
 .icon-btn:hover { color: var(--t1); background: var(--hover); }
 
-/* 交易所式图表（D59）：拖动看历史、滚轮缩放 */
+/* 交易所式图表：拖动看历史、滚轮缩放 */
 .surface canvas.pannable { cursor: crosshair; }
 .surface canvas.pannable.dragging { cursor: grabbing; }
 .scope-latest {
@@ -259,7 +259,7 @@ body.resizing-y, body.resizing-y * { cursor: row-resize !important; user-select:
 .mk-book-narrow-h { flex: none; padding: 8px 12px 4px; }
 .mk-book-narrow-body { position: relative; flex: 1; min-height: 0; }
 
-/* 顶栏风险条（D38） */
+/* 顶栏风险条 */
 .mk-risk { position: relative; display: flex; align-items: stretch; }
 .mk-risk .warn-t { color: var(--amber); }
 .mk-risk .down { color: var(--down); }
@@ -541,7 +541,7 @@ body.resizing-y, body.resizing-y * { cursor: row-resize !important; user-select:
   .mk:not([data-max]) { overflow-y: auto; align-content: start; grid-template-rows: max-content 320px 280px !important; }
 }
 
-/* 多图同屏（18 第 9.2 条）：主图 + 1 或 3 张小图，格子之间一条细线 */
+/* 多图同屏：主图 + 1 或 3 张小图，格子之间一条细线 */
 .mg { position: absolute; inset: 0; display: grid; gap: var(--hair); background: var(--rule); }
 .mg-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .mg-4 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }

@@ -32,7 +32,7 @@ interface Props {
   /** 链上叠加层：Hyperliquid 真实强平价分布（从右边缘向左的横条）和大户开仓均价线 */
   onchain?: OnchainOverlay
   /**
-   * 交易所式视图（D59）：K 线宽度固定，按住拖动看历史，滚轮缩放，双击回到最新。
+   * 交易所式视图：K 线宽度固定，按住拖动看历史，滚轮缩放，双击回到最新。
    * 给了这个参数时 span 只用于阶梯线。onNeedMore：快看到最早一根时调用，让外面去取更早的历史。
    */
   pan?: { onNeedMore?: (firstT: number) => void }
@@ -49,7 +49,7 @@ interface Props {
   trade?: TradeOverlay
   /** 按住 Alt 点图、或者点价格轴：选这个价下单 */
   onPickPrice?: (price: number) => void
-  /** 在图上点右键：在这个价位下单、设止盈止损（18 第 6.5 条）。x、y 是屏幕坐标，菜单放在那里 */
+  /** 在图上点右键：在这个价位下单、设止盈止损。x、y 是屏幕坐标，菜单放在那里 */
   onPriceMenu?: (price: number, x: number, y: number) => void
   /** 经济事件（可视化 A）：时间轴上插小旗；band 时画过去同类事件后一小时的平均振幅 */
   events?: { list: EconEvent[]; band: boolean }
@@ -66,7 +66,7 @@ export interface TradeLine {
   /** 悬停时显示的一句白话说明 */
   hint?: string
   /**
-   * 图上标签写的"结果句"：到哪个价、会发生什么、赚还是亏（D72）。px 是线现在的价（拖动中是新价），
+   * 图上标签写的"结果句"：到哪个价、会发生什么、赚还是亏。px 是线现在的价（拖动中是新价），
    * up = 这个价在现价上方。每段可以带语气色：up 赚（涨色）、down 亏（跌色）、warn 爆仓（琥珀）
    */
   say?: (px: number, up: boolean) => SayPart[]
@@ -201,7 +201,12 @@ export function Scope({ mode, candles, points, interval = 60_000, span: spanProp
   function draw(g: G) {
     const hh: typeof hintHits.current = []
     hintHits.current = hh
-    const addHint = (x0: number, y0: number, x1: number, y1: number, text?: string) => { if (text) hh.push({ x0, y0, x1, y1, text }) }
+    // 画过的标签都记下位置（不管有没有悬停说明），后画的小东西（经济事件的旗子）据此避开，不盖住价格
+    const occ: { x0: number; y0: number; x1: number; y1: number }[] = []
+    const addHint = (x0: number, y0: number, x1: number, y1: number, text?: string) => {
+      occ.push({ x0, y0, x1, y1 })
+      if (text) hh.push({ x0, y0, x1, y1, text })
+    }
     let tb = t1 ?? g.now
     const now = performance.now()
     const dt = lastFrame.current ? Math.min(64, now - lastFrame.current) : 16
@@ -431,6 +436,31 @@ export function Scope({ mode, candles, points, interval = 60_000, span: spanProp
       if (ms) drawMeasure(g, ms.a, ms.b, interval, proj)
     }
 
+    // 经济事件：一条竖虚线，后面一小时是平均振幅的淡带子。画在链上、自己的线和标签下面，不盖住它们的字
+    const evIn = events?.list.length && mode === 'candle' ? events.list.filter((e) => e.t >= ta && e.t <= tb && xOf(e.t) >= P.x0 && xOf(e.t) <= P.x1) : []
+    if (evIn.length) {
+      const bars = candles ?? []
+      for (const e of evIn) {
+        const x = xOf(e.t)
+        if (events?.band && evVolOk(e) && e.vol) {
+          // 带子的中心是事件发生时的价格
+          let lo = 0, hi = bars.length - 1
+          while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (bars[mid].t <= e.t) lo = mid; else hi = mid - 1 }
+          const px = bars[lo]?.c
+          if (px) {
+            const half = px * (e.vol.mean / 100) / 2
+            const x1 = Math.min(P.x1, xOf(e.t + 3_600_000))
+            g.rect(x, yOf(px + half), x1, yOf(px - half), 'rgba(212,164,76,0.1)')
+            g.hline(yOf(px + half), x, x1, 'rgba(212,164,76,0.35)')
+            g.hline(yOf(px - half), x, x1, 'rgba(212,164,76,0.35)')
+          }
+        }
+        dashedV(g, x, PP.y0, PP.y1, 'rgba(212,164,76,0.55)')
+      }
+    }
+
+    // 画面里强平聚集区的金额标签：先记下，等自己的交易标签、开平仓点画完再画（见下面"链上聚集区的金额标签"）
+    const liqLbls: { txt: string; xr: number; y: number; yMin: number; yMax: number; col: string; hint: string; fade: number }[] = []
     // 链上叠加层：强平价分布（价格跌到这里会强平的多单 = 下跌色；涨到这里会强平的空单 = 上涨色）
     // 开关时渐入渐出；最大的几个聚集区直接标金额；在屏幕外的在上下边缘提示
     ocA.current += ((ocNow ? 1 : 0) - ocA.current) * (1 - Math.exp(-dt / 140))
@@ -580,6 +610,7 @@ export function Scope({ mode, candles, points, interval = 60_000, span: spanProp
         if (!on) { g.rect(tx0, ty - 8, tx0 + 2, ty + 8, col) }
         g.text(tag, tx1 - 6, ty, { ...tf, color: on ? '#000' : C.t1, align: 'right', baseline: 'middle' })
         hl.push({ addr: w.addr, y, ty, tx0 })
+        occ.push({ x0: tx0, y0: ty - 8, x1: tx1, y1: ty + 8 }) // 后画的聚集区标签、经济事件旗子据此让开
       }
       ctx.globalAlpha = fade
       // 聚集区金额标签（在横条左端）
@@ -592,8 +623,7 @@ export function Scope({ mode, candles, points, interval = 60_000, span: spanProp
         placed.push(y)
         const pct = ((c.mid / px0 - 1) * 100)
         const txt = tr(c.side === 'long' ? 'chart.liqLong' : 'chart.liqShort', { v: fmtCompactL(c.value), px: fmtNum(c.mid, lblDec(c.mid, dec)), pct: (pct > 0 ? '+' : '−') + locDec(Math.abs(pct).toFixed(1)) + '%' })
-        g.text(txt, P.x1 - maxW - 10, y, { size: 11, weight: 500, color: c.side === 'long' ? dc2.down : dc2.up, align: 'right', baseline: 'middle', plate: { color: 'rgba(0,0,0,0.78)', padX: 6, padY: 3 } })
-        addHint(P.x1 - maxW - 16 - g.measure(txt, { size: 11, weight: 500 }), y - 10, P.x1 - maxW - 4, y + 10, liqHint(c))
+        liqLbls.push({ txt, xr: P.x1 - maxW - 10, y, yMin: eTop.edge + 11, yMax: eBot.edge - 11, col: c.side === 'long' ? dc2.down : dc2.up, hint: liqHint(c), fade })
       }
       ctx.restore()
       // 画面外的清单（见上面 edgeOf）：聚集区是带边框的小牌子，大户是和画面里一样的标签，前面加箭头和开仓价。
@@ -659,7 +689,7 @@ export function Scope({ mode, candles, points, interval = 60_000, span: spanProp
       const colOf = (x: 'up' | 'down' | 'dim') => (x === 'up' ? 'rgba(76,185,138,0.5)' : x === 'down' ? 'rgba(226,98,92,0.5)' : 'rgba(255,255,255,0.28)')
       for (const l of trade.grid) if (l.px > a && l.px < b) g.hline(yOf(l.px), P.x0, P.x1, colOf(l.tone))
     }
-    // 自己的交易线（D68：拖动跟手、吸附到价格单位、被拒绝时弹回原价）
+    // 自己的交易线（拖动跟手、吸附到价格单位、被拒绝时弹回原价）
     const th: typeof tHits.current = []
     let offDnN = 0 // 左下角已经占了几行
     if (trade?.lines.length) {
@@ -741,8 +771,8 @@ export function Scope({ mode, candles, points, interval = 60_000, span: spanProp
       ctx.globalAlpha = 1
     }
     tHits.current = th
-    // AI 开平仓点：三角在成交的那根 K 线上，颜色表示这一笔赚亏（D72），开仓是中性色。最近的 3 笔写结果句，
-    // 其余的只画三角，悬停看；价格在画面外的贴上下边缘，时间在画面左边的写"更早还有 N 笔"（D71）
+    // AI 开平仓点：三角在成交的那根 K 线上，颜色表示这一笔赚亏，开仓是中性色。最近的 3 笔写结果句，
+    // 其余的只画三角，悬停看；价格在画面外的贴上下边缘，时间在画面左边的写"更早还有 N 笔"
     if (trade?.markers?.length) {
       const xAt = (t: number) => P.x0 + (((mode === 'candle' ? Math.floor(t / interval) * interval + interval / 2 : t) - ta) / sp) * (P.x1 - P.x0)
       const toneC = (m: TradeMarker) => (m.tone === 'up' ? dc.up : m.tone === 'down' ? dc.down : C.t1)
@@ -805,11 +835,43 @@ export function Scope({ mode, candles, points, interval = 60_000, span: spanProp
         addHint(P.x0 + 8, ty - 8, P.x0 + 8 + w, ty + 8, tr('tl.olderHint', { n: older }))
       }
     }
+    // 链上聚集区的金额标签：自己的交易标签、开平仓点、大户标签都画完了再画，碰到它们就让开——
+    // 先左右挪（往右就是压在自己那条强平横条上，有深色底看得清），挪不开再上下错开一行，还不行就不写字（横条还在）。
+    // 图窄的时候左上角"↑ 涨到 … 止盈"会伸到这一列，原来先画的这里会被它盖住开头
+    const lt: { x0: number; x1: number; y: number; moved: boolean }[] = []
+    if (liqLbls.length) {
+      const lf = { size: 11, weight: 500 }
+      // 只躲标签这种宽的；K 线上的小三角（大户动作、开平仓点，宽 12–14）不躲，为它们挪开反而离开了自己的价位
+      const hitOf = (x0: number, y0: number, x1: number, y1: number) => occ.find((r) => r.x1 - r.x0 > 16 && r.x0 < x1 && r.x1 > x0 && r.y0 < y1 && r.y1 > y0)
+      for (const L of liqLbls) {
+        const w = g.measure(L.txt, lf) + 12 // 字宽 + 左右各 6 的深色底
+        let spot: { x1: number; y: number } | null = null
+        for (const y of [L.y, L.y - 20, L.y + 20]) {
+          if (y < L.yMin || y > L.yMax) continue
+          let x1 = L.xr + 6 // 深色底的右边缘
+          for (let k = 0; k < 6 && x1 - w >= P.x0 + 2 && x1 <= P.x1 - 2; k++) {
+            const hit = hitOf(x1 - w, y - 9, x1, y + 9) // 深色底约 18 像素高，和交易标签一样
+            if (!hit) { spot = { x1, y }; break }
+            x1 = (hit.x0 + hit.x1) / 2 < x1 - w / 2 ? hit.x1 + 4 + w : hit.x0 - 4 // 挡的东西在左边就往右挪，在右边就往左挪
+          }
+          if (spot) break
+        }
+        if (!spot) continue
+        ctx.globalAlpha = L.fade
+        g.text(L.txt, spot.x1 - 6, spot.y, { ...lf, color: L.col, align: 'right', baseline: 'middle', plate: { color: 'rgba(0,0,0,0.78)', padX: 6, padY: 3 } })
+        addHint(spot.x1 - w, spot.y - 9, spot.x1, spot.y + 9, L.hint)
+        lt.push({ x0: Math.round(spot.x1 - w), x1: Math.round(spot.x1), y: Math.round(spot.y), moved: spot.x1 !== L.xr + 6 || spot.y !== L.y })
+      }
+      ctx.globalAlpha = 1
+    }
+    // 给自动检查用：画面里聚集区金额标签的位置
+    const ltS = JSON.stringify(lt)
+    if (ref.current && ref.current.dataset.liqtags !== ltS) ref.current.dataset.liqtags = ltS
     // 给自动检查用：交易线在画布上的位置（只在变化时写）
     const tl = JSON.stringify(th.map((h) => ({ id: h.line.id, k: h.line.kind, y: Math.round(h.y), ty: Math.round(h.ty), x: Math.round(h.tx0 + 14), p: h.p }))) // 测试用：线现在画在哪个价
     const cv = ref.current
     if (cv && cv.dataset.tlines !== tl) cv.dataset.tlines = tl
-    // 价格轴上只留行情现价：自己的价位已经写在线上的句子里，再放到轴上反而让人以为是行情价（D72）
+    // 价格轴上只留行情现价：自己的价位已经写在线上的句子里，再放到轴上反而让人以为是行情价
     // 当前价：一条细虚线 + 刻度尺上的白色游标
     if (last !== undefined) {
       for (let x = P.x0; x < P.x1; x += 5) g.hline(curY, x, Math.min(x + 2, P.x1), 'rgba(255,255,255,0.32)')
@@ -851,38 +913,30 @@ export function Scope({ mode, candles, points, interval = 60_000, span: spanProp
       }
       if (ind?.main.length) drawLegend(g, ind.main, c ? all.indexOf(c) : all.length - 1, xB, yB, xMax, dec)
     }
-    // 经济事件：一面小旗，旗后面一小时是平均振幅的淡带子
-    if (events?.list.length && mode === 'candle') {
-      const bars = candles ?? []
-      let tipAt = -1, tipText = ''
-      for (const e of events.list) {
-        if (e.t < ta || e.t > tb) continue
+    // 经济事件的旗子：画在最上层，碰到别的标签就让开（带子和虚线在下面，链上叠加层之前就画了）
+    if (evIn.length) {
+      let tipAt = -1, tipY = 0, tipText = ''
+      for (const e of evIn) {
         const x = xOf(e.t)
-        if (x < P.x0 || x > P.x1) continue
-        if (events.band && evVolOk(e) && e.vol) {
-          // 带子的中心是事件发生时的价格
-          let lo = 0, hi = bars.length - 1
-          while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (bars[mid].t <= e.t) lo = mid; else hi = mid - 1 }
-          const px = bars[lo]?.c
-          if (px) {
-            const half = px * (e.vol.mean / 100) / 2
-            const x1 = Math.min(P.x1, xOf(e.t + 3_600_000))
-            g.rect(x, yOf(px + half), x1, yOf(px - half), 'rgba(212,164,76,0.1)')
-            g.hline(yOf(px + half), x, x1, 'rgba(212,164,76,0.35)')
-            g.hline(yOf(px - half), x, x1, 'rgba(212,164,76,0.35)')
-          }
-        }
-        dashedV(g, x, PP.y0, PP.y1, 'rgba(212,164,76,0.55)')
         const label = evShort(e.key)
         const lw = g.measure(label, { size: 11 }) + 8
-        g.rect(x, PP.y0, x + lw, PP.y0 + 16, 'rgba(212,164,76,0.9)')
-        g.text(label, x + 4, PP.y0 + 8, { size: 11, color: '#111', baseline: 'middle', weight: 500 })
-        if (m && Math.abs(m.x - x) < 8) { tipAt = x; tipText = evVolOk(e) && e.vol ? tr('ev.tip', { name: evLong(e.key), n: e.vol.n, v: e.vol.mean.toFixed(2) }) : tr('ev.tipNone', { name: evLong(e.key) }) }
+        // 旗子挂在虚线顶上；碰到已经画好的标签（自己的线、强平列表、大户），顺着虚线往下挪到空处
+        let fy = PP.y0
+        for (let k = 0; k < 12; k++) {
+          const hit = occ.find((r) => r.x0 < x + lw && r.x1 > x && r.y0 < fy + 16 && r.y1 > fy)
+          if (!hit) break
+          fy = hit.y1 + 2
+        }
+        if (fy + 16 > PP.y1) fy = PP.y0
+        occ.push({ x0: x, y0: fy, x1: x + lw, y1: fy + 16 })
+        g.rect(x, fy, x + lw, fy + 16, 'rgba(212,164,76,0.9)')
+        g.text(label, x + 4, fy + 8, { size: 11, color: '#111', baseline: 'middle', weight: 500 })
+        if (m && Math.abs(m.x - x) < 8) { tipAt = x; tipY = fy + 28; tipText = evVolOk(e) && e.vol ? tr('ev.tip', { name: evLong(e.key), n: e.vol.n, v: e.vol.mean.toFixed(2) }) : tr('ev.tipNone', { name: evLong(e.key) }) }
       }
       if (tipAt >= 0) {
         const w = g.measure(tipText, { size: 12 })
         const right = tipAt + w + 20 > P.x1
-        g.text(tipText, right ? tipAt - 8 : tipAt + 8, PP.y0 + 28, { size: 12, color: C.t1, align: right ? 'right' : 'left', baseline: 'middle', plate: { color: 'rgba(0,0,0,0.85)', padX: 5, padY: 3, border: C.rule2 } })
+        g.text(tipText, right ? tipAt - 8 : tipAt + 8, tipY, { size: 12, color: C.t1, align: right ? 'right' : 'left', baseline: 'middle', plate: { color: 'rgba(0,0,0,0.85)', padX: 5, padY: 3, border: C.rule2 } })
       }
     }
     // 十字准线

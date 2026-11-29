@@ -1,4 +1,4 @@
-// 两种页面手动选：3D 地形和频谱。第一次按设备检测的结果来，之后用户选了就记住，检测不再替他改（D85）。
+// 两种页面手动选：3D 地形和频谱。第一次按设备检测的结果来，之后用户选了就记住，检测不再替他改。
 import { useT } from '../lib/i18n'
 import { forceTier } from '../lib/device'
 import { Seg } from './Seg'

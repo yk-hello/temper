@@ -1,4 +1,4 @@
-// 现货账户（D44、D83）：余额按币种算，没有杠杆。
+// 现货账户：余额按币种算，没有杠杆。
 import { useEffect, useState } from 'react'
 import { api } from './session'
 

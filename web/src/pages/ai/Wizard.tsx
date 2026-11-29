@@ -47,12 +47,12 @@ function Wizard({ open }: { open: boolean }) {
   const strat = list?.find((x) => x.strategy_id === sid) ?? list?.[0] ?? null
   const perf = usePoll<Performance>(open && strat ? `/api/strategies/${strat.strategy_id}/performance` : null, 30000).data
   const { list: accounts } = usePaperAccounts()
-  const live = useLive(open) // 交易所账户也能跟（18 第 5.2 条）：真钱，开启要二级密码
+  const live = useLive(open) // 交易所账户也能跟：真钱，开启要二级密码
   const [tradePw, setTradePw] = useState('')
   const follows = useFollows()
   const specs = useSpecs()
 
-  // 账户：默认新建或用现有的"策略跟随"账户（以前叫"AI 跟随"）；手动和跟策略默认分开（D75 第 12 条）
+  // 账户：默认新建或用现有的"策略跟随"账户（以前叫"AI 跟随"）；手动和跟策略默认分开
   const [acct, setAcct] = useState<string>(NEW)
   useEffect(() => {
     if (!open) return
@@ -71,7 +71,7 @@ function Wizard({ open }: { open: boolean }) {
   const busyAcct = follows?.find((f) => isRunning(f) && String(f.account) === acct) ?? null
 
   const [allocPct, setAllocPct] = useState(50)
-  // 模拟账户：金额自己填，不限额（D103，用户 11-15"我们不是无限的吗"）：比可用的多时后端把差的补进去，记成加钱。
+  // 模拟账户：金额自己填，不限额（用户 11-15"我们不是无限的吗"）：比可用的多时后端把差的补进去，记成加钱。
   // 交易所账户：真钱，只能拿可用的一部分
   const [paperAmt, setPaperAmt] = useState('5000')
   const isLive = isLiveId(Number(acct))
@@ -79,7 +79,7 @@ function Wizard({ open }: { open: boolean }) {
   const [maxLoss, setMaxLoss] = useState(20)
   const [lev, setLev] = useState(3)
   const [perInst, setPerInst] = useState(100)
-  const [ratio, setRatio] = useState(100) // 跟随比例（18 第 6.6 条），百分数：100 = 1 倍
+  const [ratio, setRatio] = useState(100) // 跟随比例，百分数：100 = 1 倍
   const [black, setBlack] = useState<string[]>([])
   const [more, setMore] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -128,7 +128,7 @@ function Wizard({ open }: { open: boolean }) {
     }
   }
 
-  // 交易所账户只能跟自己的策略（D99）；示例策略不能接真钱账户。服务器说哪些能选，没问到之前一个也不列
+  // 交易所账户只能跟自己的策略；示例策略不能接真钱账户。服务器说哪些能选，没问到之前一个也不列
   const liveIds = (live?.accounts ?? []).map((a) => a.id)
   const liveCheck = usePoll<{ accounts: Record<string, string> }>(open && strat && liveIds.length
     ? `/api/follows/live-ok?strategy=${encodeURIComponent(strat.strategy_id)}&accounts=${liveIds.join(',')}` : null, 30000).data

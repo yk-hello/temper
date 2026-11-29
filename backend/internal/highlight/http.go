@@ -12,7 +12,7 @@ import (
 	"qs/internal/auth"
 )
 
-// Ev 视频时间轴上的一个小记号：持仓期间的经济事件、链上大户动作、大额爆仓。只用我们自己的数据（D88 第 3 条）。
+// Ev 视频时间轴上的一个小记号：持仓期间的经济事件、链上大户动作、大额爆仓。只用我们自己的数据。
 type Ev struct {
 	T    int64   `json:"t"`
 	Kind string  `json:"kind"`          // econ | whale | liq
@@ -21,7 +21,7 @@ type Ev struct {
 	USD  float64 `json:"usd,omitempty"`
 }
 
-// Demo "看示例"用的一段行情：从录到的数据里挑出来的，全程写"演示"（D91 第 5 条）。
+// Demo "看示例"用的一段行情：从录到的数据里挑出来的，全程写"演示"。
 type Demo struct {
 	Instrument string  `json:"instrument"`
 	Side       string  `json:"side"`

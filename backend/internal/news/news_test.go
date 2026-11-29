@@ -182,7 +182,7 @@ func TestNoSourcesReturnsEmpty(t *testing.T) {
 	}
 }
 
-// 交易所公告（18 第 10.2 条）：Bybit 只要上新、下架、维护三类；OKX 只要上新、下架、交易规则调整，活动推广不要
+// 交易所公告：Bybit 只要上新、下架、维护三类；OKX 只要上新、下架、交易规则调整，活动推广不要
 func TestNotices(t *testing.T) {
 	var bybitTypesAsked []string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

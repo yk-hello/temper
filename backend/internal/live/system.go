@@ -11,7 +11,7 @@ import (
 	"qs/internal/trading"
 )
 
-// 系统下单（18 第 5.2 条）：跟随和执行算法（portfolio.Work）在交易所账户上下单用。
+// 系统下单：跟随和执行算法（portfolio.Work）在交易所账户上下单用。
 // 和模拟盘引擎的同名方法一个意思，这样 trading.Mux 能按账户编号分过来。
 
 var _ trading.Executor = (*Desks)(nil)

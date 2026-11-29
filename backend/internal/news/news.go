@@ -1,4 +1,4 @@
-// Package news 新闻标题（18 第 8.6 条，D56、D100 第 8 条）。
+// Package news 新闻标题。
 //
 // 只用公开、允许被订阅的来源：
 //   - RSS / Atom：默认几家加密媒体的公开订阅源，部署的人可以用 NEWS_FEEDS 换掉或关掉（NEWS_FEEDS=off）

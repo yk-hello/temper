@@ -10,7 +10,7 @@ import (
 	"qs/internal/qsig"
 )
 
-// 策略掉线提醒（D117）
+// 策略掉线提醒
 func TestOfflineWatch(t *testing.T) {
 	ctx := context.Background()
 	const min = int64(60_000)

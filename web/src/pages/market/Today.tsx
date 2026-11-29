@@ -69,7 +69,7 @@ export function Today() {
           </> : <dd className="t3 td-na">{t(miss('lsr') ? 'td.na' : 'common.loading')}</dd>}
         </div>
       </dl>
-      {/* 场外和宏观（18 第 10.2 条）：Coinbase 溢价、期权隐含波动、稳定币总量；配了 FRED 密钥再加美元指数、美债、标普 */}
+      {/* 场外和宏观：Coinbase 溢价、期权隐含波动、稳定币总量；配了 FRED 密钥再加美元指数、美债、标普 */}
       <dl className="td-tiles td-tiles2" data-td="extra">
         <div>
           <dt title={t('td.premHint')}>{t('td.prem')}</dt>
@@ -181,7 +181,7 @@ function MoverRow({ r }: { r: ScanRow }) {
   )
 }
 
-// 新闻标题：只有标题、来源、时间，点开去原网站看（18 第 8.6 条）。平台不拿它做买卖判断。
+// 新闻标题：只有标题、来源、时间，点开去原网站看。平台不拿它做买卖判断。
 function NewsCard() {
   const t = useT()
   const n = useNews()

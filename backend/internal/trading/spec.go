@@ -45,7 +45,7 @@ type Spec struct {
 	MaxAlgo     int             `json:"max_algo"`       // MAX_NUM_ALGO_ORDERS：这个品种同时挂着的条件单（币安 2025-12-29 已去掉，改成所有品种合计 200；交易所还给时才用）
 	MarketBound decimal.Decimal `json:"market_bound"`   // marketTakeBound：市价单最多吃到标记价上下这么远，剩下的过期
 	LiqFee      decimal.Decimal `json:"liq_fee"`        // liquidationFee：强平清算费率，按强平时的名义价值收
-	// triggerProtect：条件单开了价格保护时，标记价和最新价差超过这个比例就不触发（D103）
+	// triggerProtect：条件单开了价格保护时，标记价和最新价差超过这个比例就不触发
 	TriggerProtect decimal.Decimal `json:"trigger_protect"`
 	Brackets       []Bracket       `json:"brackets"`
 	Source         string          `json:"source"`         // binance：从交易所读取；default：内置默认值

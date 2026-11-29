@@ -1,4 +1,4 @@
-// 行情页的可调布局（D39）：拖动分隔线调整盘口宽度、右栏宽度、底部面板高度；双击分隔线恢复默认；
+// 行情页的可调布局：拖动分隔线调整盘口宽度、右栏宽度、底部面板高度；双击分隔线恢复默认；
 // 双击面板标题（或按 F）把图表放大到占满，Esc 恢复。尺寸记在浏览器里（只是个人习惯，不需要同步）。
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'

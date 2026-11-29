@@ -1,4 +1,4 @@
-// 账户安全（18 第 6.2 条）：二次验证（验证器 + 恢复码）、登录着的设备、防钓鱼码。
+// 账户安全：二次验证（验证器 + 恢复码）、登录着的设备、防钓鱼码。
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { renderSVG } from 'uqr'
 import { useT, errText, fmtTime } from '../lib/i18n'

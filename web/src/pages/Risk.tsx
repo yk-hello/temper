@@ -316,7 +316,7 @@ function Stress({ list }: { list: RkAcct[] }) {
   )
 }
 
-// ---------- G 的另外两种看法：历史情景、最坏的一天（18 第 10.3 条，D102） ----------
+// ---------- G 的另外两种看法：历史情景、最坏的一天 ----------
 
 type GMode = 'btc' | 'hist' | 'worst'
 interface ScPos { instrument: string; side: string; move: string; pnl: string; liq: boolean }

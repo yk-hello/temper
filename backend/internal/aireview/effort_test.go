@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-// D112（11-23）：思考程度按各家规矩传。OpenAI 兼容：reasoning_effort；不传 temperature（推理模型只认默认值）；
+// 思考程度按各家规矩传。OpenAI 兼容：reasoning_effort；不传 temperature（推理模型只认默认值）；
 // OpenAI 官方用 max_completion_tokens，别家用 max_tokens；开了思考给足输出上限。
 func TestChatEffort(t *testing.T) {
 	var body map[string]any

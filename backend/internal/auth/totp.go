@@ -16,7 +16,7 @@ import (
 	"time"
 )
 
-// 二次验证（18 第 6.2 条）：手机上的验证器（Google Authenticator、1Password、Authy……）每 30 秒一个 6 位数（RFC 6238）。
+// 二次验证：手机上的验证器（Google Authenticator、1Password、Authy……）每 30 秒一个 6 位数（RFC 6238）。
 // 开了以后，密码对了还要输这个数才能登录；另给 8 个一次性的恢复码（手机丢了用），只显示一次、库里只存哈希。
 
 const (

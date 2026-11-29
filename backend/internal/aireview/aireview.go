@@ -1,7 +1,7 @@
-// Package aireview AI 复盘点评（模块 7，D85）：用户点一下，只点评这一笔已经平掉的交易。
+// Package aireview AI 复盘点评（模块 7）：用户点一下，只点评这一笔已经平掉的交易。
 //
 // 边界：发出去的只有这笔交易的数字（Facts），没有邮箱、账号、编号、笔记。
-// 只复盘，不预测、不建议买卖、不谈收益（宪法、D16、D23）；模型不听话时由 Blocked 拦下，不给用户看。
+// 只复盘，不预测、不建议买卖、不谈收益（宪法）；模型不听话时由 Blocked 拦下，不给用户看。
 // 走 OpenAI 兼容的接口，换一家只改配置（AI_BASE_URL、AI_API_KEY、AI_MODEL）。
 package aireview
 
@@ -74,7 +74,7 @@ type Chat struct {
 	Key    string
 	Model  string
 	Base   string         // 到 /chat/completions 之前的部分，例如 https://api.deepseek.com
-	Effort string         // 思考程度（D112）：空 = 不传，厂商自己定；none / low / medium / high / xhigh 原样传 reasoning_effort
+	Effort string         // 思考程度：空 = 不传，厂商自己定；none / low / medium / high / xhigh 原样传 reasoning_effort
 	Extra  map[string]any // 这家服务特有的参数
 	HTTP   *http.Client
 }

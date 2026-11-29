@@ -9,7 +9,7 @@ import (
 	"qs/internal/trading"
 )
 
-// 纪律锁（D80）对实盘账户也管用：下面四个方法和模拟引擎的同名方法一样，纪律锁按账户编号分过来。
+// 纪律锁对实盘账户也管用：下面四个方法和模拟引擎的同名方法一样，纪律锁按账户编号分过来。
 
 // Brief 账户概要。
 func (d *Desks) Brief(acct int64) (*trading.Brief, error) {

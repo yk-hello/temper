@@ -1,4 +1,4 @@
-// 命令面板（D38，2.24）：Ctrl + K 切品种、跳页面、执行操作。全站一份。
+// 命令面板（2.24）：Ctrl + K 切品种、跳页面、执行操作。全站一份。
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { useT, useLang, setLang, tr } from '../lib/i18n'

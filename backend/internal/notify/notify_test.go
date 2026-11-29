@@ -37,7 +37,7 @@ func kinds(t *testing.T, s *Service, user int64) []string {
 func TestDefaultsAndSwitches(t *testing.T) {
 	s, _ := newSvc()
 	ctx := context.Background()
-	// 默认开：安全类、机器人、到价、到期；默认关：成交、大户、经济事件（D85 第 4 条）
+	// 默认开：安全类、机器人、到价、到期；默认关：成交、大户、经济事件
 	s.Push(ctx, 1, KLiq, nil)
 	s.Push(ctx, 1, KFill, nil)
 	s.Push(ctx, 1, KWhale, nil)
@@ -169,7 +169,7 @@ func TestTelegramFlow(t *testing.T) {
 		t.Fatal("一次性代码被用了两次")
 	}
 
-	// 没有套餐之分（D90）：打开了的事件都发 Telegram
+	// 没有套餐之分：打开了的事件都发 Telegram
 	base := len(f.texts())
 	s.Push(ctx, 7, KLiq, map[string]string{"inst": "BTC-PERP", "px": "90000", "dist": "4.2"})
 	waitFor(t, "强平预警到达", func() bool { return len(f.texts()) == base+1 })
@@ -637,7 +637,7 @@ func TestNumFormat(t *testing.T) {
 	}
 }
 
-// 策略掉线、恢复（D117）：主人和跟着的人写法不一样；时长按天、小时、分钟写
+// 策略掉线、恢复：主人和跟着的人写法不一样；时长按天、小时、分钟写
 func TestOffText(t *testing.T) {
 	off := map[string]string{"strategy": "my-rule", "state": "off", "role": "own", "mins": "3"}
 	for _, c := range []struct {

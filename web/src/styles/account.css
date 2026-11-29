@@ -9,8 +9,8 @@
 @keyframes au-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .au-title { font-size: var(--fs-24); line-height: 32px; font-weight: 450; letter-spacing: -0.01em; }
 .au-tag { margin-top: 6px; color: var(--t3); font-size: 13px; }
-.au-tag + .au-form { margin-top: 28px; } /* 登录、注册：介绍和表单之间（D113 去掉邮箱/钱包标签后，原来靠它撑开的空隙补上） */
-/* 忘记密码时的重设命令（D113）：命令本身是代码，用等宽字体 */
+.au-tag + .au-form { margin-top: 28px; } /* 登录、注册：介绍和表单之间（去掉邮箱/钱包标签后，原来靠它撑开的空隙补上） */
+/* 忘记密码时的重设命令：命令本身是代码，用等宽字体 */
 .au-cmd { margin: 4px 0 12px; padding: 10px 12px; border-radius: var(--radius); background: var(--void); box-shadow: inset 0 0 0 var(--hair) var(--rule-2); overflow-x: auto; white-space: pre; }
 .au-cmd code { font-family: var(--font-code); font-size: 12.5px; color: var(--t1); }
 .au-tag-sm { margin-top: 14px; font-size: 12px; line-height: 18px; color: var(--t3); }
@@ -196,7 +196,7 @@
 .nt-alert-new > .btn { height: 40px; }
 @media (max-width: 520px) { .nt-c { width: 56px; } }
 
-/* 交易所账户（D89） */
+/* 交易所账户 */
 .lv-env { font-size: 12px; color: var(--t2); white-space: nowrap; }
 .lv-env.main { color: var(--amber); }
 .lv-armed { display: block; margin-top: 2px; font-size: 11px; color: var(--t3); }
@@ -278,7 +278,7 @@
 .au-form .tp-forgot { align-self: flex-start; margin: -6px 0 2px; font-size: 12px; }
 .au-resend { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; }
 
-/* 改快捷键（18 第 9.3 条） */
+/* 改快捷键 */
 .hk-sub { margin: 0 0 10px; }
 .hk-list { margin: 0; padding: 0; list-style: none; }
 .hk-list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; font-size: 13px; color: var(--t2); border-bottom: var(--hair) solid var(--rule); }
@@ -295,7 +295,7 @@
 .hk-fixed { margin: 4px 0 14px; font-size: 12px; line-height: 18px; color: var(--t3); }
 .pf-row .ac-act { align-items: center; gap: 8px; }
 
-/* 条件提醒（18 第 10.4 条） */
+/* 条件提醒 */
 .rl-new { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
 .rl-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; }
 .rl-top > .fld { flex: 0 0 150px; }
@@ -321,7 +321,7 @@
 @media (max-width: 560px) { .rl-join { flex-basis: 100%; } .rl-bottom .btn.secondary { margin-left: 0; } }
 
 
-/* 模拟账户：初始资金随便填、每个账户自己的手续费（D103） */
+/* 模拟账户：初始资金随便填、每个账户自己的手续费 */
 .ac-amt { display: inline-flex; align-items: center; gap: 8px; }
 .ac-amt-box { height: 30px; width: 150px; }
 .ac-amt-box input { padding: 0 8px; font-size: 13px; text-align: right; }
@@ -358,7 +358,7 @@
 .sys-sel .sel-btn { width: 100%; height: 40px; justify-content: space-between; padding: 0 10px 0 12px; background: var(--void); box-shadow: inset 0 0 0 var(--hair) var(--rule-2); color: var(--t1); font-size: 13px; }
 .sys-help { align-self: flex-start; margin-top: -6px; font-size: 12px; }
 .sys-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-/* AI 复盘点评的厂商列表（D112）：和系统页其他部分同一套发丝线框；正在用的那家底色深一档 */
+/* AI 复盘点评的厂商列表：和系统页其他部分同一套发丝线框；正在用的那家底色深一档 */
 .aiv-list { list-style: none; margin: 0 0 12px; padding: 0; max-width: 640px; border-radius: var(--radius); box-shadow: inset 0 0 0 var(--hair) var(--rule-2); }
 .aiv-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 10px 8px 10px 14px; border-top: var(--hair) solid var(--rule); }
 .aiv-row:first-child { border-top: 0; }

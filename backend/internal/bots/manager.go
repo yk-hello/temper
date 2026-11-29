@@ -132,12 +132,12 @@ func (b *Bot) source() string { return "bot:" + strconv.FormatInt(b.ID, 10) }
 
 func (b *Bot) active() bool { return b.Status == StRunning || b.Status == StWaiting }
 
-// Rank 引擎优先级：数字越小越优先。手动永远最高（D80）。
+// Rank 引擎优先级：数字越小越优先。手动永远最高。
 type Rank struct {
 	Order []string `json:"order"` // ai、signal、bot 的顺序
 }
 
-// DefaultOrder 默认优先级（D83）。
+// DefaultOrder 默认优先级。
 var DefaultOrder = []string{"ai", "signal", "bot"}
 
 // Manager 管所有机器人。
@@ -147,7 +147,7 @@ type Manager struct {
 	Now        func() int64
 	// AIRunning 这个账户在跟 AI 吗（机器人要和 AI 比优先级）
 	AIRunning func(acct int64) bool
-	// MaxBots 这个人最多同时开几个（防滥用，D85 第 2 条）。没接时不限
+	// MaxBots 这个人最多同时开几个（防滥用）。没接时不限
 	MaxBots func(user int64) int
 	// Locked 纪律锁锁着就返回拒绝：锁定期间不能开、不能恢复机器人。没接时不查
 	Locked func(acct int64) error
@@ -208,7 +208,7 @@ func (m *Manager) BotOn(acct int64, inst string) bool {
 	return ok
 }
 
-// ManualAction 手动单在这个币上成交了：手动权限最高，机器人暂停（D83 第 6 条）。引擎锁里外都可以调。
+// ManualAction 手动单在这个币上成交了：手动权限最高，机器人暂停。引擎锁里外都可以调。
 func (m *Manager) ManualAction(acct int64, inst string) {
 	if m.BotOn(acct, inst) {
 		select {
@@ -385,7 +385,7 @@ func (m *Manager) Start(user, acct int64, kind string, p Params) (*Bot, error) {
 	if m.BotOn(acct, p.Instrument) {
 		return nil, rej("BOT_COIN_BUSY")
 	}
-	// 同一个币只有一个引擎（D42）：这个币上有手动仓位时不开合约机器人；账户在跟 AI 时比优先级
+	// 同一个币只有一个引擎：这个币上有手动仓位时不开合约机器人；账户在跟 AI 时比优先级
 	if s.Perp && !e.Position(acct, p.Instrument).IsZero() {
 		return nil, rej("BOT_COIN_HAS_POSITION")
 	}
@@ -1169,7 +1169,7 @@ create table if not exists bot_prefs (
 );
 `
 
-// Attach 接数据库：建表、读回来。停机期间不补（D83 第 11 条）：写一条停了多久，从现在接着跑。
+// Attach 接数据库：建表、读回来。停机期间不补：写一条停了多久，从现在接着跑。
 func (m *Manager) Attach(ctx context.Context, pool *pgxpool.Pool) error {
 	if _, err := pool.Exec(ctx, schema); err != nil {
 		return err
@@ -1275,7 +1275,7 @@ func (m *Manager) saveAll(force bool) {
 	}
 }
 
-// DeleteAccount 账户删除时一起删（D83 第 14 条）。
+// DeleteAccount 账户删除时一起删。
 func (m *Manager) DeleteUser(ctx context.Context, user int64) {
 	m.mu.Lock()
 	for id, b := range m.bots {

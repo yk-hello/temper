@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-// 对账差异告警（18 第 6.4 条）：从这里下的单不提醒；别处下的单、划转、对账失败和恢复各提醒一次。
+// 对账差异告警：从这里下的单不提醒；别处下的单、划转、对账失败和恢复各提醒一次。
 func TestReconAlerts(t *testing.T) {
 	reconTick.set(300 * time.Millisecond)
 	suspectWait.set(200 * time.Millisecond)

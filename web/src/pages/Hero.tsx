@@ -1,4 +1,4 @@
-// 未登录的第一屏：全屏 3D 地形（D85 第 20–22 条）。山是过去两小时真实的挂单金额。
+// 未登录的第一屏：全屏 3D 地形。山是过去两小时真实的挂单金额。
 // 第一次打开有开场：自检、等高线长成山、价格线点亮。点击或按键跳过。设备带不动就换介绍页。
 import { useEffect, useRef, useState } from 'react'
 import { Terrain, Z_SPAN } from '../charts/terrain'

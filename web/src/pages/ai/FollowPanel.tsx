@@ -14,7 +14,7 @@ import { locDec } from '../../lib/tz'
 
 const trim = (s: string | number) => String(Number(Number(s).toFixed(6)))
 
-/** 图上的 AI 开平仓点：平仓的那一笔按这笔赚亏上色，开仓是中性色（D72）。why 给理由。 */
+/** 图上的 AI 开平仓点：平仓的那一笔按这笔赚亏上色，开仓是中性色。why 给理由。 */
 export function recMarkers(t: ReturnType<typeof useT>, f: Follow, inst: string, why: (msg?: string) => string | undefined, priv: boolean): TradeMarker[] {
   let qty = 0, avg = 0
   const out: TradeMarker[] = []
@@ -50,7 +50,7 @@ function ManualList({ f }: { f: Follow }) {
   return list.length ? <p className="fw-manual-list">{t('fw.manualList', { list: list.join(listSep()) })}</p> : null
 }
 
-/** 按你的跟随设置，已买入 0.03 BTC（80,120）。D75 第 23 条：写用户授权的规则，不写"AI 替你"。 */
+/** 按你的跟随设置，已买入 0.03 BTC（80,120）。写用户授权的规则，不写"AI 替你"。 */
 export function recSentence(t: ReturnType<typeof useT>, r: ExecRec, priv = false): string {
   const base = baseOf(r.instrument)
   const trim = (x: string | number) => (priv ? '••••' : String(Number(Number(x).toFixed(6))))
@@ -150,7 +150,7 @@ export function FollowControls({ f, compact }: { f: Follow; compact?: boolean })
   )
 }
 
-/** 下单区里的跟随状态（D38）：替换下单表单，能切回手动下单 */
+/** 下单区里的跟随状态：替换下单表单，能切回手动下单 */
 export function FollowSide({ f, current, onManual }: { f: Follow; current: PaperAccount; onManual: () => void }) {
   const t = useT()
   const list = usePoll<StrategyStatus[]>('/api/strategies', 8000).data

@@ -1,6 +1,6 @@
 // AI 策略页（3.22）：收益、回撤、夏普、胜率、交易次数、跟随人数和资金；净值曲线叠 BTC 持有；
-// 回撤水下图；每笔交易表；决策流；信心校准；我的跟随。整页不滚，只有下面的列表在面板里滚（D79）。
-// 汇总和已平仓交易谁都能看（D75 第 17 条），理由和没平的仓位只给开启服务的人（第 18 条）。
+// 回撤水下图；每笔交易表；决策流；信心校准；我的跟随。整页不滚，只有下面的列表在面板里滚。
+// 汇总和已平仓交易谁都能看，理由和没平的仓位只给开启服务的人（第 18 条）。
 import { locDec, numLocale } from '../lib/tz'
 import { useEffect, useMemo, useState } from 'react'
 import { useT, type Key } from '../lib/i18n'
@@ -46,7 +46,7 @@ export default function Ai() {
   const follows = useFollows()
   const mine = follows?.filter((f) => f.strategy === id) ?? []
   const running = mine.find(isRunning)
-  const pair = comparePair(mine) // 同一个策略同时跟在模拟账户和交易所账户上：对照（18 第 5.6 条）
+  const pair = comparePair(mine) // 同一个策略同时跟在模拟账户和交易所账户上：对照
   const [tab, setTab] = useState<Tab>('trades')
   useEffect(() => { document.title = `${t('bar.ai')} · ${BRAND}` })
 

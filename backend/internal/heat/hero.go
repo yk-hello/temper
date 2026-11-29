@@ -1,6 +1,6 @@
 package heat
 
-// 开屏地形的数据：最近录到的两小时（D87，用户 2026-11-09）。
+// 开屏地形的数据：最近录到的两小时（用户 2026-11-09）。
 // 按钟点取最近两小时的话，电脑睡过一觉就只剩睡醒后的一小段，拉伸铺满以后山又宽又圆，丰度差很多。
 // 这里改成从现在往回数"录到盘口的分钟"，凑够两小时：中间没录到的时段跳过，前后接上。
 // 每一段按它自己的价位居中（睡一晚价格可能变了 1–2%，不居中的话两段的山落在不同高度，画面被分成两片），
@@ -154,7 +154,7 @@ func (r *Recorder) RecentHistory(ctx context.Context, inst string, want int64, c
 	return out, nil
 }
 
-// RecordedMinutes 这段时间里录到盘口的分钟（毫秒时刻，从旧到新）。演示模式挑行情用（D88）。
+// RecordedMinutes 这段时间里录到盘口的分钟（毫秒时刻，从旧到新）。演示模式挑行情用。
 func (r *Recorder) RecordedMinutes(ctx context.Context, inst string, from, to int64) []int64 {
 	sp := r.recordedSpans(ctx, inst, to, to-from, to-from)
 	var out []int64

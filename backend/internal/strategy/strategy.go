@@ -1,6 +1,6 @@
-// Package strategy 自助建策略（D96 第 2 条）：用户自己起策略名、拿 qsig/1 密钥，不用改环境变量、不用重启。
+// Package strategy 自助建策略：用户自己起策略名、拿 qsig/1 密钥，不用改环境变量、不用重启。
 // 密钥用 QS_MASTER_KEY 加密存（和交易所密钥同一把主密钥）；签名要用原文，所以不能只存哈希。
-// 我们不提供策略（D96 第 3 条）：这里只是"接进来"的入口。
+// 我们不提供策略：这里只是"接进来"的入口。
 package strategy
 
 import (
@@ -39,7 +39,7 @@ var (
 )
 
 // MaxPerUser 每人最多几个策略（防滥用；小团队够用）
-var MaxPerUser = 20 // 部署的人可以改：QS_LIMIT_STRATEGIES（D103）
+var MaxPerUser = 20 // 部署的人可以改：QS_LIMIT_STRATEGIES
 
 var idRe = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{2,39}$`)
 

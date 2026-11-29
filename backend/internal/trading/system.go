@@ -7,7 +7,7 @@ import (
 )
 
 // 给系统自己下单的地方用：AI 模型组合（系统账户，id 是负数，和用户账户不会冲突）和跟随层。
-// 这些接口不经过 HTTP，用户碰不到；订单照样走 place，手续费、资金费、强平都和手动单一样（D74）。
+// 这些接口不经过 HTTP，用户碰不到；订单照样走 place，手续费、资金费、强平都和手动单一样。
 
 // PosBrief 一个仓位的数量（带符号）和开仓均价。
 type PosBrief struct {
@@ -234,7 +234,7 @@ func (e *Engine) ActiveInstruments() []string {
 	return out
 }
 
-// UndoWindow 撤单后多久内能撤回（D38，2.26）。
+// UndoWindow 撤单后多久内能撤回（2.26）。
 const UndoWindow = 5 * time.Second
 
 // UndoCancel 撤回一张刚被用户撤掉的委托：按原来的价格和没成交的数量重新下一张。

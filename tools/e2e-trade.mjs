@@ -114,7 +114,7 @@ const msg = await page.locator('.op-msg').innerText()
 ok(/数量太小|低于最小/.test(msg), `拒单原因说清楚（${msg}）`)
 await page.locator('[aria-label="数量"]').fill('')
 
-// 只按 Esc 不会弹全撤（D75）；Shift + Esc 全撤（要确认）
+// 只按 Esc 不会弹全撤；Shift + Esc 全撤（要确认）
 await page.locator('.mk-chart canvas.pannable').click({ position: { x: 200, y: 100 } })
 await page.keyboard.press('Escape')
 await page.waitForTimeout(200)

@@ -1,4 +1,4 @@
-// Package marketmap 给全市场方块图（10 的第 8 项、12 的 3.15、D79）算数据。
+// Package marketmap 给全市场方块图（10 的第 8 项、12 的 3.15）算数据。
 //
 //   - 范围：币安 USDT 永续里真正的币。股票、ETF、黄金原油这些传统资产合约不算。
 //   - 门槛：24 小时成交额不到 MinVol 的不显示，页面上写明总数和门槛。
@@ -51,7 +51,7 @@ type Node struct {
 	QV  float64 `json:"qv"`           // 24 小时成交额（USDT）
 	Sec string  `json:"sec"`          // 板块
 	RV  float64 `json:"rv,omitempty"` // 成交额倍数，还没算出来时没有这个字段
-	F   bool    `json:"f,omitempty"`  // 重点币种：行情常开，功能优先（D79）
+	F   bool    `json:"f,omitempty"`  // 重点币种：行情常开，功能优先
 }
 
 // Snapshot 接口返回的内容。

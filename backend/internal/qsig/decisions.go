@@ -13,7 +13,7 @@ import (
 // DemoStrategyID 平台内置的示例策略：信号是随机的，界面上要写明"示例"。
 const DemoStrategyID = "demo-random"
 
-// 给界面看的决策、复盘、信心校准（3.23–3.25）。这些都只给开启服务的人（D75 第 18 条），
+// 给界面看的决策、复盘、信心校准（3.23–3.25）。这些都只给开启服务的人，
 // 权限在接口层判断。
 
 // Decision 一条决策：信号原文（含理由、证据、信心）加执行结果。心跳不算决策（第 18 条）。
@@ -163,7 +163,7 @@ func (s *Service) detail(t portfolio.Trade) TradeDetail {
 	return d
 }
 
-// CalibrationMin 每档不到这么多笔，就只写"样本不够"，不给胜率（D75 第 5 条）。
+// CalibrationMin 每档不到这么多笔，就只写"样本不够"，不给胜率。
 const CalibrationMin = 30
 
 // Bucket 信心校准的一档：策略说的信心，和实际胜率对不对得上。

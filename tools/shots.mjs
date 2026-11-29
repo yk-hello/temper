@@ -1,4 +1,4 @@
-// 多屏幕比例截图（D34 验收矩阵）。
+// 多屏幕比例截图（验收矩阵）。
 // 用法：node tools/shots.mjs <网址> <输出目录> [设备id,逗号分隔|all] [--full] [--sel=CSS选择器] [--wait=毫秒]
 // 每张图按物理像素保存，文件名 = 设备 id。同时检查横向溢出和页面报错。
 import { chromium } from 'playwright'

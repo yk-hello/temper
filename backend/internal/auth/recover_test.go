@@ -53,7 +53,7 @@ func (m *capMail) count(to string) int {
 	return n
 }
 
-// D100、1.12、1.13：配了发信邮箱、关了开发模式时的整个流程。
+// 1.12、1.13：配了发信邮箱、关了开发模式时的整个流程。
 func TestMailRecover(t *testing.T) {
 	e := newEnv(t)
 	// 没配发信邮箱、又不是开发模式：忘记密码说清楚用不了
@@ -62,7 +62,7 @@ func TestMailRecover(t *testing.T) {
 	m := &capMail{}
 	e.svc.Mail = m
 
-	// 注册只要账户名（D113）；在账户页绑定邮箱：验证码真的发出去，页面上不再给
+	// 注册只要账户名；在账户页绑定邮箱：验证码真的发出去，页面上不再给
 	c := e.client()
 	c.register("gina")
 	r := c.must("POST", "/api/me/bind-email", map[string]string{"email": "gina@example.com"})
@@ -73,7 +73,7 @@ func TestMailRecover(t *testing.T) {
 	c.must("POST", "/api/auth/verify-email", map[string]string{"code": code})
 	c.must("POST", "/api/me/anti-phish", map[string]string{"code": "蓝色海豚"})
 
-	// 忘记密码（输账户名，D113）：账户名有没有注册，回复一样；没注册的不发信
+	// 忘记密码（输账户名）：账户名有没有注册，回复一样；没注册的不发信
 	anon := e.client()
 	a := anon.must("POST", "/api/auth/forgot", map[string]string{"name": "nobody"})
 	b := anon.must("POST", "/api/auth/forgot", map[string]string{"name": "gina"})
@@ -171,12 +171,12 @@ func TestNoMailRecoverNeedsLocalCommand(t *testing.T) {
 	if got.body["dev_code"] != nil {
 		t.Fatalf("忘记密码把验证码给了页面：%v", got.body)
 	}
-	// 二级密码不用邮件：输登录密码就能重置（D107），没配发信邮箱也一样
+	// 二级密码不用邮件：输登录密码就能重置，没配发信邮箱也一样
 	c.must("POST", "/api/me/trade-password", map[string]string{"new": "trade-pw-77"})
 	c.must("POST", "/api/me/trade-password/reset", map[string]string{"password": "password-123", "new": "trade-pw-78"})
 }
 
-// D107：忘了二级密码，输一遍登录密码（开了二次验证的再输验证器上的数）就能设新的。
+// 忘了二级密码，输一遍登录密码（开了二次验证的再输验证器上的数）就能设新的。
 // 代价：所有设备退出（包括这台）、通知主程序（交易所账户回到"未开启"、发提醒）。登录密码错了算错次数，错满锁 15 分钟
 func TestTradePasswordResetByLogin(t *testing.T) {
 	e := newEnv(t)

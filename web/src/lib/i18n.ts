@@ -1,4 +1,4 @@
-// 界面语言（D49）。所有文字通过 t('键') 取；切换立即生效。
+// 界面语言。所有文字通过 t('键') 取；切换立即生效。
 // 记忆：没登录时记在浏览器里；登录后以账户里保存的语言为准，切换时同步到服务器。
 import { limitParams } from './limits'
 import { locDec, numLocale, wall } from './tz'
@@ -73,7 +73,7 @@ export function errText(code: string, params?: Record<string, string>): string {
     return tr(k, { rule: tr(`disc.rule.${params.rule}` as Key), when: at ? tr('disc.until', { t: fmtTime(at) }) : tr('disc.noExpiry') })
   }
   // 服务器给的数字参数（价格、金额）按数字格式排，和界面其他地方一样：68348.9 → 68,348.9 / 68.348,9；小数位不动
-  // 上限类的提示（"最多 N 个"）：数字取这台服务器现在用的上限（部署的人可以改，D103）
+  // 上限类的提示（"最多 N 个"）：数字取这台服务器现在用的上限（部署的人可以改）
   const fmt: Record<string, string> = {}
   for (const [n, v] of Object.entries({ ...limitParams(code), ...params })) {
     const d = /^-?\d+(\.\d+)?$/.test(v) ? Math.min(20, (v.split('.')[1] ?? '').length) : -1
@@ -90,7 +90,7 @@ export function reasonText(code?: string): string {
 }
 
 /** 本地化数字（紧凑写法：1.2万 / 12K） */
-// 金额缩写全站用 K、M、B、T，中文界面也一样，不写万、亿（D109，用户 11-18："都用 M、K 等国际单位"）
+// 金额缩写全站用 K、M、B、T，中文界面也一样，不写万、亿（用户 11-18："都用 M、K 等国际单位"）
 const compactFmt = new Intl.NumberFormat('en-US', { notation: 'compact', maximumSignificantDigits: 3 })
 export function fmtCompactL(v: number): string {
   return locDec(compactFmt.format(v))

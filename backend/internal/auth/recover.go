@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-// 邮件（D100 第 2、3 条）：注册的邮箱验证码真的发出去；忘记登录密码（1.12）；找回二级密码（1.13）。
+// 邮件：注册的邮箱验证码真的发出去；忘记登录密码（1.12）；找回二级密码（1.13）。
 // 发信用部署的人自己的邮箱（internal/mailer）。没配邮件、又不是开发模式时，忘记密码说清楚"这个部署没配发信邮箱"。
 
 // Mailer 发信（mailer.Config 实现了它）。
@@ -42,7 +42,7 @@ func (s *Service) mailOn() bool { return s.Mail != nil && s.Mail.Enabled() }
 
 // recoverDev 找回登录密码、二级密码时，验证码能不能直接显示在页面上：只在明写了 AUTH_DEV=1 的开发、测试环境。
 // 没配发信邮箱的普通部署（自动的开发模式）不行：那样谁能打开这个网页，填上别人的邮箱就能改掉别人的密码；
-// 拿到一个登录着的浏览器的人也能绕过二级密码（11-16 走查发现）。这时找回只能用部署那台电脑上的本机命令（D105）。
+// 拿到一个登录着的浏览器的人也能绕过二级密码（11-16 走查发现）。这时找回只能用部署那台电脑上的本机命令。
 func (s *Service) recoverDev() bool { return !s.DevAuto && s.DevMode }
 
 // mailTo 后台发一封给这个人（按他的语言写，开头带防钓鱼码）。发不出去只记日志：不让发信的快慢暴露邮箱有没有注册。
@@ -53,7 +53,7 @@ func (s *Service) mailTo(userID int64, kind, code string) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	u, err := s.userBy(ctx, "id = $1", userID)
 	cancel()
-	if err != nil || !IsEmail(u.Email) { // 账户名不是邮箱（D113）：没地方发
+	if err != nil || !IsEmail(u.Email) { // 账户名不是邮箱：没地方发
 		return
 	}
 	subj, body := mailText(u.Lang, kind, code, u.AntiPhish)
@@ -126,7 +126,7 @@ func (s *Service) checkReset(ctx context.Context, userID int64, kind, code strin
 	return err
 }
 
-// ForgotPassword 忘记登录密码：输账户名，验证码发到这个账号绑定的邮箱（D113）。账户名存不存在、绑没绑邮箱，回复都一样（不暴露）。
+// ForgotPassword 忘记登录密码：输账户名，验证码发到这个账号绑定的邮箱。账户名存不存在、绑没绑邮箱，回复都一样（不暴露）。
 // 开发模式下把验证码直接返回（界面标明"开发模式"），对外开放前要关掉开发模式。
 func (s *Service) ForgotPassword(ctx context.Context, email string) (string, error) {
 	email, err := normName(email)
@@ -163,7 +163,7 @@ func (s *Service) ForgotPassword(ctx context.Context, email string) (string, err
 
 // ResetPassword 用邮件里的验证码重设登录密码：所有设备退出登录；邮箱算验证过了（能收到信）。二次验证不受影响。
 func (s *Service) ResetPassword(ctx context.Context, email, code, pw string) error {
-	email, err := normName(email) // 账户名（D113）
+	email, err := normName(email) // 账户名
 	if err != nil {
 		return err
 	}
@@ -216,7 +216,7 @@ func (s *Service) SetPasswordLocal(ctx context.Context, id int64, pw string) err
 	return err
 }
 
-// ResetTradePassword 忘了二级密码（D107）：输一遍登录密码（开了二次验证的再输验证器上的数或恢复码），就能设新的。
+// ResetTradePassword 忘了二级密码：输一遍登录密码（开了二次验证的再输验证器上的数或恢复码），就能设新的。
 // 不用邮箱、不用验证码、不用命令。坐到你电脑前的人不知道登录密码，重置不了。
 // 代价（让偷偷重置藏不住，也给你时间看一眼）：所有设备退出，包括这台；交易所账户回到"未开启"
 // （开新仓要用新的二级密码重新开启，减仓、平仓、止盈止损照常）；发一条提醒。这些由 OnTradePwReset 做。
@@ -263,7 +263,7 @@ func (s *Service) ResetTradePassword(ctx context.Context, u *User, loginPw, code
 }
 
 // ClearTradePassword 本机命令 qs reset-trade-password：清空二级密码（下次设新的不用旧的），所有设备退出。
-// 交易所账户回到"未开启"由命令那边做（和网页上重置一样，D107）。
+// 交易所账户回到"未开启"由命令那边做（和网页上重置一样）。
 func (s *Service) ClearTradePassword(ctx context.Context, user int64) error {
 	if _, err := s.Pool.Exec(ctx, `update users set trade_pw_hash = '' where id = $1`, user); err != nil {
 		return err

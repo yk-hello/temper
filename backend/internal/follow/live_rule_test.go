@@ -8,7 +8,7 @@ import (
 	"qs/internal/auth"
 )
 
-// D99：交易所账户只能跟自己的策略；示例策略不能接真钱账户。
+// 交易所账户只能跟自己的策略；示例策略不能接真钱账户。
 func TestLiveRule(t *testing.T) {
 	owners := map[string]int64{"mine": 1, "theirs": 2}
 	r := LiveRule{
@@ -39,7 +39,7 @@ func TestLiveRule(t *testing.T) {
 		{"别人建的策略", me, 10, "theirs", codeNotOwn},
 		{"没人建过的策略", me, 10, "nobody", codeNotOwn},
 		{"查不到主人", me, 10, "broken", codeNotOwn},
-		{"配置里的策略：这台的账号都能接（D104 独立使用）", me, 10, "from-config", ""},
+		{"配置里的策略：这台的账号都能接（独立使用）", me, 10, "from-config", ""},
 		{"配置里的策略：另一个账号也能接", other, 10, "from-config", ""},
 		{"示例策略接真钱账户", me, 10, "demo-random", codeDemoReal},
 		{"示例策略接币安模拟交易", me, 11, "demo-random", ""},

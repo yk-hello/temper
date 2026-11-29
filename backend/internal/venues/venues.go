@@ -21,7 +21,7 @@ type Cell struct {
 	Mark   float64 `json:"mark"`
 	Rate   float64 `json:"rate"`   // 这一期的资金费率
 	Hours  float64 `json:"hours"`  // 一期几小时
-	Rate8h float64 `json:"rate8h"` // 折算成每 8 小时（%）。不算年化：年化数字容易被读成收益承诺（D85）
+	Rate8h float64 `json:"rate8h"` // 折算成每 8 小时（%）。不算年化：年化数字容易被读成收益承诺
 	Next   int64   `json:"next,omitempty"`
 	T      int64   `json:"t"`
 }

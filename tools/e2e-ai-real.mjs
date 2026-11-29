@@ -39,7 +39,7 @@ await call('POST', '/api/discipline/enabled', { on: false, trade_password: tp })
 const A = (await call('GET', '/api/paper-accounts')).b.accounts[0].id
 // e2e-aifake.mjs 调进来时：在系统设置里把 AI 点评接到本机的假 Claude（新库里第一个账号就是管理的人）
 if (process.env.QS_E2E_AI_FAKE) {
-  // 11-23 起 AI 是厂商列表（D112）：加第一家就直接用它；思考程度设"低"，假 Claude 检查请求里真的带了
+  // 11-23 起 AI 是厂商列表：加第一家就直接用它；思考程度设"低"，假 Claude 检查请求里真的带了
   const r = await call('POST', '/api/admin/ai', { name: '假 Claude', format: 'anthropic', base: process.env.QS_E2E_AI_FAKE, key: 'sk-ant-fake-0123456789', model: 'claude-opus-5-5', effort: 'low', trade_password: tp })
   ok(r.s === 200, `系统页加一家 AI 厂商，接到假 Claude（${r.s}）`)
   ok((await call('GET', '/api/admin/ai')).b?.active === r.b?.id, '第一家加进来就用它')

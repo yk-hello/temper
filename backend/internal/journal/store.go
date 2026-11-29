@@ -9,8 +9,8 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// 截图上限（D81）：单张 5 MB，每人 500 MB，长期保留，只有本人能看。
-// 部署的人可以改：QS_LIMIT_SHOT_MB、QS_LIMIT_SHOTS_TOTAL_MB（D103）
+// 截图上限：单张 5 MB，每人 500 MB，长期保留，只有本人能看。
+// 部署的人可以改：QS_LIMIT_SHOT_MB、QS_LIMIT_SHOTS_TOTAL_MB
 var (
 	MaxShot            = 5 << 20
 	MaxShotsUser int64 = 500 << 20

@@ -253,7 +253,7 @@ func TestOrderTypes(t *testing.T) {
 		t.Fatalf("价格带：%v", rj.Params)
 	}
 	x.reject("BAD_TIF", limit("BTC-PERP", "buy", "59000", "0.01", "GTE"))
-	x.reject("GTD_TOO_SOON", limit("BTC-PERP", "buy", "59000", "0.01", GTD)) // GTD 要给有效期（D103）
+	x.reject("GTD_TOO_SOON", limit("BTC-PERP", "buy", "59000", "0.01", GTD)) // GTD 要给有效期
 	x.reject("BAD_SIDE", OrderReq{Instrument: "BTC-PERP", Side: "long", Type: Market, Qty: D("1")})
 	x.reject("BAD_INSTRUMENT", buy("FOO-PERP", "1"))
 }

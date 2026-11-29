@@ -54,7 +54,7 @@ ok('还是看不到持仓', (await u('GET', `/api/strategies/${STRAT}`)).json.lo
 
 console.log('开启跟随')
 ok('没确认不开', (await u('POST', '/api/follows', { strategy: STRAT, alloc: '5000' })).json.code === 'CONFIRM_REQUIRED')
-// 模拟资金不限额（D103，11-16）：分配的比模拟账户可用的多，差的自动加进去（记成加钱）；试完停掉，下面接着用自动建的"策略跟随"账户
+// 模拟资金不限额（11-16）：分配的比模拟账户可用的多，差的自动加进去（记成加钱）；试完停掉，下面接着用自动建的"策略跟随"账户
 const pa1 = (await u('GET', '/api/paper-accounts')).json.accounts[0].id
 const big = await u('POST', '/api/follows', { strategy: STRAT, account: pa1, alloc: '20000', confirm: true })
 const pv = (await u('GET', `/api/trade/${pa1}`)).json

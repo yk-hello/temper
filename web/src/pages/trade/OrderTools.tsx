@@ -1,4 +1,4 @@
-// 下单工具（D83 第 12 条）：分批挂单、追价、TWAP、冰山单、按成交量比例（18 第 9.5 条）的参数，盈亏比和仓位计算，下单模板，
+// 下单工具：分批挂单、追价、TWAP、冰山单、按成交量比例的参数，盈亏比和仓位计算，下单模板，
 // 持仓的跟踪止损、分批止盈、一键反手，盘口合并档位，盘口点击交易。
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { api } from '../../lib/session'

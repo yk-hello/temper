@@ -1,4 +1,4 @@
-// Package backtest 回测：用模拟盘同一个撮合引擎（trading.Engine），把历史 1 分钟 K 线一步步喂进去（D95）。
+// Package backtest 回测：用模拟盘同一个撮合引擎（trading.Engine），把历史 1 分钟 K 线一步步喂进去。
 //
 // 和模拟盘完全一样的：手续费、保证金分档、强平和清算费、止损止盈（按标记价或最新价触发）、限价单要价格穿过才成交、
 // 资金费（币安的历史结算记录）、交易所的下单频率限制、信号的仓位算法（和 TradingView 信号同一段代码）。
@@ -38,7 +38,7 @@ type Signal struct {
 }
 
 // Target 目标仓位（qsig/1 的写法）：这个品种的仓位调到"权益 × 权重"（正多负空，0 平仓）。
-// 和模型组合一样按当时的权益换算，策略的前向记录能原样拿来回测（18 第 5.5 条"回测一致性"）。
+// 和模型组合一样按当时的权益换算，策略的前向记录能原样拿来回测（"回测一致性"）。
 type Target struct {
 	Instrument string          `json:"instrument"`
 	Weight     decimal.Decimal `json:"weight"`
@@ -59,7 +59,7 @@ type Config struct {
 	Signals     []Signal        `json:"signals"`
 }
 
-// 上限：默认一次最多 5 个品种、180 天、2 万条信号。部署的人可以改（QS_LIMIT_BACKTEST_*，D103）。
+// 上限：默认一次最多 5 个品种、180 天、2 万条信号。部署的人可以改（QS_LIMIT_BACKTEST_*）。
 var (
 	MaxInstruments       = 5
 	MaxDays        int64 = 180

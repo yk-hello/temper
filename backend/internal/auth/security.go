@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-// 账户安全（18 第 6.2 条）：二次验证的接口、登录设备（会话）、新设备登录提醒、防钓鱼码。
+// 账户安全：二次验证的接口、登录设备（会话）、新设备登录提醒、防钓鱼码。
 
 const deviceSchema = `
 alter table users add column if not exists anti_phish text not null default '';

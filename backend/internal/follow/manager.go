@@ -31,24 +31,24 @@ type Accounts interface {
 }
 
 type Manager struct {
-	Trader    trading.Executor // 模拟盘引擎，或 trading.Mux（交易所账户也能跟，18 第 5.2 条）
+	Trader    trading.Executor // 模拟盘引擎，或 trading.Mux（交易所账户也能跟）
 	Accounts  Accounts
 	Portfolio func(strategy string) *portfolio.Portfolio // 没有这个策略时返回 nil
 	Persist   func([]Event) error
 	Log       *slog.Logger
 	Now       func() time.Time
-	Shuffle   func(n int, swap func(i, j int)) // 多个用户随机排序（D15）
+	Shuffle   func(n int, swap func(i, j int)) // 多个用户随机排序
 	// LiveFills 交易所账户上某个来源一段时间里的成交合计（live.Desks.SourceFills）。重启时补"中断"那一笔的真实结果用；为空时只标中断
 	LiveFills func(acct int64, inst, side, source string, from, to int64) (qty, avg, fee decimal.Decimal)
-	// TopUp 给模拟账户加钱（D103 模拟资金不限额）：分配的钱比模拟账户可用的多时，差的部分自动加上（记成加钱，不算盈亏）。
+	// TopUp 给模拟账户加钱（模拟资金不限额）：分配的钱比模拟账户可用的多时，差的部分自动加上（记成加钱，不算盈亏）。
 	// 交易所账户不加：真钱不够就是不够。为空时不加，照旧拒
 	TopUp func(acct int64, amount decimal.Decimal) error
-	// LiveAcct 交易所账户（18 第 5.2 条）：是不是这个人的、确认过"这是真钱"没有。没接实盘时为空，只能跟到模拟账户
+	// LiveAcct 交易所账户：是不是这个人的、确认过"这是真钱"没有。没接实盘时为空，只能跟到模拟账户
 	LiveAcct func(ctx context.Context, user, acct int64) (owned, armed bool)
 	// TradePassword 在交易所账户上开启或改参数要二级密码
 	TradePassword func(u *auth.User, pw string) error
-	// LiveStrategy 这个人能不能用这个策略驱动这个交易所账户（D99），返回拒绝的代码，空 = 可以。只能是他自己的策略：
-	// 别人的策略只能跟到模拟账户——别人的信号直接操作自己的真钱账户就是带单，不做（D90）。没接上时一律不行
+	// LiveStrategy 这个人能不能用这个策略驱动这个交易所账户，返回拒绝的代码，空 = 可以。只能是他自己的策略：
+	// 别人的策略只能跟到模拟账户——别人的信号直接操作自己的真钱账户就是带单，不做。没接上时一律不行
 	LiveStrategy func(ctx context.Context, u *auth.User, acct int64, strategy string) string
 
 	mu      sync.Mutex
@@ -68,7 +68,7 @@ type Manager struct {
 	wmu     sync.Mutex
 	pending []Event
 
-	// 交易所账户的网络调用（下单、查单、撤单、平仓、设杠杆、挂止盈止损）放进每个账户自己的队列里做，不拿 mu（18 第 9.1 条）。
+	// 交易所账户的网络调用（下单、查单、撤单、平仓、设杠杆、挂止盈止损）放进每个账户自己的队列里做，不拿 mu。
 	// 一个交易所卡住（一次请求最长等 15 秒）只拖慢它自己，别的跟随和页面照常。模拟账户在内存里，照旧当场做。
 	lmu     sync.Mutex
 	lanes   map[int64]*laneQ
@@ -271,7 +271,7 @@ func (m *Manager) Restore(evs []Event) {
 	}
 }
 
-// ---------- 手动优先（D80）：手动权限最高，不拦，事后提示 ----------
+// ---------- 手动优先：手动权限最高，不拦，事后提示 ----------
 
 // record 记一条执行记录（没有交易的那种）。
 func (m *Manager) record(f *Follow, inst, state string) {
@@ -446,7 +446,7 @@ func (m *Manager) Process(strategy string, changes []portfolio.Change) {
 		}
 	}
 	sort.Slice(list, func(i, j int) bool { return list[i].ID < list[j].ID })
-	m.Shuffle(len(list), func(i, j int) { list[i], list[j] = list[j], list[i] }) // D15：不卖优先成交
+	m.Shuffle(len(list), func(i, j int) { list[i], list[j] = list[j], list[i] }) // 不卖优先成交
 	for _, f := range list {
 		m.syncManual(f)
 		for _, c := range m.reduceFirst(f, changes) {
@@ -645,7 +645,7 @@ func (m *Manager) execute(f *Follow, c portfolio.Change, note string) {
 		skip("skipped_min_adjust")
 		return
 	}
-	// 开新仓时才设杠杆和保证金模式（D75 第 14 条：默认逐仓 3 倍）
+	// 开新仓时才设杠杆和保证金模式（默认逐仓 3 倍）
 	setup := func() {}
 	if cur.IsZero() {
 		acct, lev := f.Account, f.Params.MaxLeverage
@@ -956,7 +956,7 @@ func (m *Manager) closeOutRemote(f *Follow) {
 
 // ---------- 用户操作 ----------
 
-// StartReq 开启跟随。Account 为 0 时用"策略跟随"账户，第一次会自动建（D75 第 12 条）。
+// StartReq 开启跟随。Account 为 0 时用"策略跟随"账户，第一次会自动建。
 type StartReq struct {
 	Strategy    string          `json:"strategy"`
 	Account     int64           `json:"account"`
@@ -966,7 +966,7 @@ type StartReq struct {
 	PerInst     decimal.Decimal `json:"per_inst"`
 	Blacklist   []string        `json:"blacklist"`
 	Ratio       decimal.Decimal `json:"ratio"`   // 跟随比例，不填 = 1
-	Confirm     bool            `json:"confirm"` // 用户自己确认过（D75 第 23 条）
+	Confirm     bool            `json:"confirm"` // 用户自己确认过
 	// TradePassword 交易所账户要二级密码（不存，不进事件）
 	TradePassword string `json:"trade_password"`
 }
@@ -1028,7 +1028,7 @@ func (m *Manager) livePassword(u *auth.User, acct int64, pw string) error {
 	return nil
 }
 
-// liveStrategy 交易所账户只能跟自己的策略（D99）。
+// liveStrategy 交易所账户只能跟自己的策略。
 func (m *Manager) liveStrategy(ctx context.Context, u *auth.User, acct int64, strategy string) error {
 	if acct < trading.LiveBase {
 		return nil
@@ -1111,7 +1111,7 @@ func (m *Manager) resolveAccount(ctx context.Context, u *auth.User, id int64) (i
 	return a.ID, nil
 }
 
-// topUp 模拟账户可用的钱不够 need 时，把差的补上（D103），返回补完后的账户概况。交易所账户、没设 TopUp 时原样返回。
+// topUp 模拟账户可用的钱不够 need 时，把差的补上，返回补完后的账户概况。交易所账户、没设 TopUp 时原样返回。
 func (m *Manager) topUp(ctx context.Context, u *auth.User, acct int64, need decimal.Decimal, b *trading.Brief) (*trading.Brief, error) {
 	if m.TopUp == nil || !need.GreaterThan(b.Available) || !m.Accounts.OwnsPaper(ctx, u.ID, acct) {
 		return b, nil
@@ -1279,7 +1279,7 @@ type PlanItem struct {
 	Notional   decimal.Decimal `json:"notional"`
 }
 
-// ResumePlan 恢复时会产生哪些交易：恢复前先给用户看（D75 第 16 条）。
+// ResumePlan 恢复时会产生哪些交易：恢复前先给用户看。
 func (m *Manager) ResumePlan(u *auth.User, id int64) ([]PlanItem, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -1319,9 +1319,9 @@ func (m *Manager) ResumePlan(u *auth.User, id int64) ([]PlanItem, error) {
 	return out, nil
 }
 
-// Resume 恢复：马上补齐到 AI 现在的目标（D75 第 16 条）。
+// Resume 恢复：马上补齐到 AI 现在的目标。
 func (m *Manager) Resume(u *auth.User, id int64) (*View, error) {
-	// 以前开在交易所账户上、跟的是别人策略的：不能再恢复（D99）。要查库，放在锁外
+	// 以前开在交易所账户上、跟的是别人策略的：不能再恢复。要查库，放在锁外
 	m.mu.Lock()
 	f, err := m.own(u, id)
 	var acct int64
@@ -1490,7 +1490,7 @@ func (m *Manager) Get(u *auth.User, id int64) (*View, error) {
 	return m.viewLocked(f), nil
 }
 
-// IsFollowing 这个用户是否开启了服务：正在跟随（包括暂停和试用，D75 第 18 条）。
+// IsFollowing 这个用户是否开启了服务：正在跟随（包括暂停和试用）。
 func (m *Manager) IsFollowing(userID int64) bool {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -1516,7 +1516,7 @@ func (m *Manager) Stats(strategy string) (followers int, capital decimal.Decimal
 	return len(users), capital
 }
 
-// Followers 正在跟这个策略的人（暂停的、停了的不算），从小到大排好。策略掉线提醒用（D117）。
+// Followers 正在跟这个策略的人（暂停的、停了的不算），从小到大排好。策略掉线提醒用。
 func (m *Manager) Followers(strategy string) []int64 {
 	m.mu.Lock()
 	defer m.mu.Unlock()

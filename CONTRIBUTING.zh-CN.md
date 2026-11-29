@@ -48,7 +48,7 @@ go vet ./...
 go test ./...                    # 不带数据库的测试
 
 # 带数据库的测试：起一个临时的 PostgreSQL，测试会清空它用到的表，不要指向有数据的库
-docker run -d --rm --name qs-test-pg -e POSTGRES_USER=qs -e POSTGRES_PASSWORD=test -e POSTGRES_DB=qs_gotest -p 127.0.0.1:55433:5432 timescale/timescaledb:latest-pg16
+docker run -d --rm --name qs-test-pg -e POSTGRES_USER=qs -e POSTGRES_PASSWORD=test -e POSTGRES_DB=qs_gotest -p 127.0.0.1:55433:5432 timescale/timescaledb:2.32.1-pg16
 QS_TEST_DB='postgres://qs:test@127.0.0.1:55433/qs_gotest?sslmode=disable' go test -p 1 ./...
 
 # 前端：类型检查和构建

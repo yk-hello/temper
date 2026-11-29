@@ -1,11 +1,11 @@
-// 纪律锁（模块 4，D45、D80）的前端数据层。规则和锁都在服务器判断，这里只负责显示和提交。
+// 纪律锁（模块 4）的前端数据层。规则和锁都在服务器判断，这里只负责显示和提交。
 import { useCallback, useEffect, useState } from 'react'
 import { api, useSession } from './session'
 import { tr, type Key } from './i18n'
 
 export interface Rules {
   daily_loss: string; per_trade: string; max_drawdown: string; peak_r: string; stop_r: string; loss_streak: number; cooldown_min: number
-  /** 连亏只数亏得比（权益 × 这个）多的单；比它小的盈亏当没发生（D107）。0 = 每笔都算 */
+  /** 连亏只数亏得比（权益 × 这个）多的单；比它小的盈亏当没发生。0 = 每笔都算 */
   min_loss?: string
 }
 export interface DLock { rule: string; since: number; until?: number; unlock_at?: number; value: string; limit: string }

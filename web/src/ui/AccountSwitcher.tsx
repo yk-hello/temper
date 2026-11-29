@@ -1,5 +1,5 @@
-// 顶栏的交易账户切换（D73）：全站只有这一个入口，任何页面都看得出现在用的是模拟还是实盘。
-// 切到实盘账户时弹窗确认一次；登录后进上次用的账户，是实盘就提示一次（D75 第 6 条）。
+// 顶栏的交易账户切换：全站只有这一个入口，任何页面都看得出现在用的是模拟还是实盘。
+// 切到实盘账户时弹窗确认一次；登录后进上次用的账户，是实盘就提示一次。
 import { useEffect, useRef, useState } from 'react'
 import { useT, acctName } from '../lib/i18n'
 import { acctEnv, selectAccount, usePaperAccounts } from '../lib/trade'

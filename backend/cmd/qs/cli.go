@@ -96,7 +96,7 @@ func runCLI(args []string) int {
 			fmt.Fprintln(os.Stderr, "清空二级密码出错：", err)
 			return 1
 		}
-		// 和网页上重置一样（D107）：交易所账户回到"未开启"，开新仓要用新的二级密码重新开启；减仓、平仓照常
+		// 和网页上重置一样：交易所账户回到"未开启"，开新仓要用新的二级密码重新开启；减仓、平仓照常
 		_, _ = pool.Exec(ctx, `update live_accounts set armed=false where usr=$1 and archived_at is null`, id)
 		fmt.Printf("已清空 %s 的二级密码，所有设备都退出登录了，交易所账户暂停开新仓。\n登录后到账户页设一个新的二级密码（不用输旧的），再到\"交易所账户\"里重新开启。\n", name)
 	case "reset-2fa":

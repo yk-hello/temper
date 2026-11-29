@@ -1,4 +1,4 @@
-// 对话框：从打开它的按钮"长出来"，关闭时缩回那个按钮（锚定，D68）；背景同时淡入淡出。
+// 对话框：从打开它的按钮"长出来"，关闭时缩回那个按钮（锚定）；背景同时淡入淡出。
 // Esc 或点背景关闭；打开时焦点进入第一个输入框，关闭后回到原处。
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'

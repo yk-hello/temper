@@ -33,9 +33,9 @@ const hasText = async (p, re) => re.test(await p.locator('body').innerText())
   if (probe.status() === 404) { console.error('这不是模拟行情的测试环境，退出'); process.exit(2) }
   await p.goto(BASE + '/?page=landing')
   await p.waitForSelector('.mb-map canvas', { timeout: 15000 })
-  ok(await p.locator('.lp-head .seg button').count() === 2, '没登录先看到落地页：方块图和强平分布两个标签（D90 去掉了示例仓位、策略净值）')
+  ok(await p.locator('.lp-head .seg button').count() === 2, '没登录先看到落地页：方块图和强平分布两个标签（去掉了示例仓位、策略净值）')
   ok(await p.locator('.bar-signup').count() === 1 && await p.locator('.bar-login').count() === 1, '顶栏有登录和注册')
-  ok(await p.locator('nav a').allInnerTexts().then((x) => x.join(',') === '市场,策略,交易,风险,复盘,介绍'), '导航写市场、策略、交易、风险、复盘、介绍（3.17；"AI"改成"策略"，D96）')
+  ok(await p.locator('nav a').allInnerTexts().then((x) => x.join(',') === '市场,策略,交易,风险,复盘,介绍'), '导航写市场、策略、交易、风险、复盘、介绍（3.17；"AI"改成"策略"）')
   for (let i = 0; i < 80; i++) {
     const st = await call(p, 'GET', '/api/marketmap')
     if (st.b.state === 'ok') break
@@ -108,7 +108,7 @@ const hasText = async (p, re) => re.test(await p.locator('body').innerText())
   await p.waitForSelector('.lp-head .seg button')
   const noScroll = () => p.evaluate(() => document.documentElement.scrollHeight <= innerHeight)
   ok(await noScroll(), '落地页整页不滚动')
-  // 示例仓位、策略净值两个标签去掉了（D90 第 4 条）
+  // 示例仓位、策略净值两个标签去掉了
   ok(await p.locator('.lp-head .seg button').count() === 2, '落地页只剩方块图和强平分布两个标签')
   for (const [tab, re] of [['liq', /Hyperliquid/]]) {
     await p.locator(`.lp-head .seg button[data-tab="${tab}"]`).click()
@@ -197,7 +197,7 @@ ok(before !== during, `拖最大亏损滑块时实时变化（${before.slice(0, 
 await p.locator('.sld').nth(0).focus()
 await p.keyboard.press('ArrowRight')
 ok(true, '滑块能用键盘调')
-// 18 第 6.6 条：跟随比例（更多设置里，默认 1 倍）
+// 跟随比例（更多设置里，默认 1 倍）
 await p.locator('.wz-more').click()
 const ratioSld = p.locator('.wz-morebox .sld').nth(1)
 await ratioSld.focus()
@@ -228,7 +228,7 @@ const acct = (await follows())[0].account
 ok((await call(p, 'GET', '/api/signals')).s === 200, '开启服务后能拿到决策')
 await p.screenshot({ path: `${OUT}/m3-trade-follow.png` })
 
-// 3.12、D80 在跟随账户里手动下单：不弹窗拦，写明手动成交后转手动管理
+// 3.12、在跟随账户里手动下单：不弹窗拦，写明手动成交后转手动管理
 await p.locator('.fw-manual').click()
 await p.waitForSelector('.op-follow-note')
 ok(/手动成交后，这个币转为手动管理/.test(await p.locator('.op-follow-note').innerText()), '切到手动下单：写明成交后转手动管理')
@@ -280,7 +280,7 @@ await p.locator('.ac-under .btn.secondary:not([data-live-add])').click() // 交�
 await p.waitForTimeout(600)
 const list2 = (await call(p, 'GET', '/api/paper-accounts')).b.accounts
 ok(list2.some((a) => Number(a.initial) === 1000), '新建模拟账户：快捷金额 1,000')
-// D103：金额不限（大于 0 就行）
+// 金额不限（大于 0 就行）
 ok((await call(p, 'POST', '/api/paper-accounts', { name: 'x', initial: '0' })).s === 400, '金额不限，但 0 被拒绝')
 const sb2 = p.locator('.ac-set .seg').first()
 await sb2.locator('button').nth(1).click()
@@ -350,7 +350,7 @@ await p.locator('.tl tbody tr').filter({ hasText: '限价' }).locator('.tl-act .
 await p.waitForSelector('.toast-act', { timeout: 2000 })
 ok(/撤/.test(await p.locator('.toast').innerText()), '撤单提示带撤回按钮')
 await p.locator('.toast-act').click()
-// 撤回也要走模拟的下单延迟（D94）：最多等 5 秒
+// 撤回也要走模拟的下单延迟：最多等 5 秒
 let back = false
 for (let i = 0; i < 20 && !back; i++) {
   await p.waitForTimeout(250)

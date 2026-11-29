@@ -1,4 +1,4 @@
-/* 复盘"自由透视"（18 第 10.5 条）：Perspective 自带 Pro Dark 主题，这里把颜色、字体换成我们的 */
+/* 复盘"自由透视"：Perspective 自带 Pro Dark 主题，这里把颜色、字体换成我们的 */
 .pv { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .pv-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: var(--hair) solid var(--rule); }
 .pv-lead { font-size: 12.5px; color: var(--t2); }

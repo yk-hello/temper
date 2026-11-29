@@ -380,7 +380,7 @@ type Today struct {
 	Levels  []Level    `json:"levels"`
 	Movers  []Row      `json:"movers"` // 24 小时涨跌最多的各 5 个
 	Events  []Event    `json:"events"` // 最近 12 小时的异动
-	// 场外和宏观（18 第 10.2 条）：取不到的是空的；Macro 没配 FRED 密钥时是空的，MacroOff = true
+	// 场外和宏观：取不到的是空的；Macro 没配 FRED 密钥时是空的，MacroOff = true
 	Premium  *Premium    `json:"premium,omitempty"`
 	IV       *ImpliedVol `json:"iv,omitempty"`
 	Stable   *Stable     `json:"stable,omitempty"`
@@ -551,7 +551,7 @@ func writeJSON(w http.ResponseWriter, v any) {
 	_ = json.NewEncoder(w).Encode(v)
 }
 
-// Metrics 一个品种此刻的各项数字（自定义提醒条件用，18 第 10.4 条）。单位：px 是价格；chg5m、chg1h、chg24h、funding、oi1h、oi24h 是百分比；rv 是倍数。
+// Metrics 一个品种此刻的各项数字（自定义提醒条件用）。单位：px 是价格；chg5m、chg1h、chg24h、funding、oi1h、oi24h 是百分比；rv 是倍数。
 // 还没算出来的那项不放（规则里用到它的条件算不满足）。
 func (s *Service) Metrics(inst string) map[string]float64 {
 	s.mu.Lock()

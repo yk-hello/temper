@@ -195,7 +195,7 @@ func mailCfg(sys *admin.Sys, brand string) mailer.Config {
 	return mailer.Config{Host: sys.Get("mail.host"), Port: port, User: user, Password: sys.Get("mail.pass"), From: from, FromName: name}
 }
 
-// aiProvider AI 复盘点评用哪家：系统页的厂商列表里选了哪家就用哪家（D112）；没选就用配置文件里的。
+// aiProvider AI 复盘点评用哪家：系统页的厂商列表里选了哪家就用哪家；没选就用配置文件里的。
 func aiProvider(sys *admin.Sys, cfg config.Config) aireview.Provider {
 	if p := sys.AIActive(); p != nil {
 		return aireview.Build(p.Format, p.Key, p.Base, p.Model, p.Effort)

@@ -22,7 +22,7 @@ import (
 type Server struct {
 	Hub            *market.Hub
 	DBStatus       func() string
-	ExchangeRTT    func() (ms float64, ok bool) // 这台服务器到交易所的往返时间（模拟下单延迟用，D94）
+	ExchangeRTT    func() (ms float64, ok bool) // 这台服务器到交易所的往返时间（模拟下单延迟用）
 	BrandName      string
 	AllowedOrigins []string
 	Log            *slog.Logger
@@ -54,7 +54,7 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("GET /api/market/snapshot", s.snapshot)
 	mux.HandleFunc("GET /ws", s.ws)
 	mux.HandleFunc("GET /api/strategies", func(w http.ResponseWriter, _ *http.Request) { s.json(w, 200, s.Strategies()) })
-	// 公开：净值和汇总。还没平仓的持仓只给开启服务的人（D75 第 17、18 条，12 的 3.13）
+	// 公开：净值和汇总。还没平仓的持仓只给开启服务的人（12 的 3.13）
 	mux.HandleFunc("GET /api/strategies/{id}", func(w http.ResponseWriter, r *http.Request) {
 		_, open := s.access(r)
 		if v, ok := s.Portfolio(r.PathValue("id"), open); ok {
@@ -127,7 +127,7 @@ type health struct {
 	UptimeS  int64               `json:"uptime_s"`
 	ServerTs int64               `json:"server_ts"`
 	RTT      *float64            `json:"exchange_rtt_ms,omitempty"`
-	Version  string              `json:"version"` // 版本号（D119）
+	Version  string              `json:"version"` // 版本号
 }
 
 // access 这个请求：登录了吗、开启服务了吗。没配置时一律没有（默认关着）。

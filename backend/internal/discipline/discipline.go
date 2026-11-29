@@ -1,7 +1,7 @@
-// Package discipline 纪律锁（D45、D80、12 的 4.10–4.20）：用户给自己定的规则，系统硬性执行。
+// Package discipline 纪律锁（12 的 4.10–4.20）：用户给自己定的规则，系统硬性执行。
 //
 //   - 规则每个用户一套，状态按账户分别算。
-//   - 锁定时开仓和加仓一律拒绝，减仓和平仓永远接受（D07）。
+//   - 锁定时开仓和加仓一律拒绝，减仓和平仓永远接受。
 //   - 所有变化都是只追加的事件：什么时候锁的、为什么、谁解的，都能查，重启后状态不变。
 //
 // 锁的顺序：引擎下单时持有引擎的锁再调 Guard，所以这里持锁时绝不能调引擎。
@@ -45,11 +45,11 @@ type Rules struct {
 	LossStreak  int             `json:"loss_streak"`  // 连亏几笔
 	CooldownMin int             `json:"cooldown_min"` // 冷静多少分钟
 	// MinLoss 连亏只数亏得比这个多的单（占权益）；比它小的盈亏（试单、手续费）当没发生，不算一笔也不打断。
-	// 0 = 每一笔都算（D107 以前存的规则就是这样）
+	// 0 = 每一笔都算（以前存的规则就是这样）
 	MinLoss decimal.Decimal `json:"min_loss"`
 }
 
-// Default 默认规则（D80）。
+// Default 默认规则。
 func Default() Rules {
 	d := decimal.RequireFromString
 	return Rules{DailyLoss: d("0.05"), PerTrade: d("0.01"), MaxDrawdown: d("0.15"), PeakR: d("3"), StopR: d("1"), LossStreak: 3, CooldownMin: 30, MinLoss: d("0.001")}
@@ -348,8 +348,8 @@ func (m *Manager) Unregister(acct int64) {
 	delete(m.accts, acct)
 }
 
-// NewUser 新建的用户：纪律锁默认关着（D107）。用户自己在风险页打开。
-// 以前（D45）默认开、每次登录自动打开；老用户没动过开关的保持原来的"开"，不替他改。
+// NewUser 新建的用户：纪律锁默认关着。用户自己在风险页打开。
+// 以前默认开、每次登录自动打开；老用户没动过开关的保持原来的"开"，不替他改。
 func (m *Manager) NewUser(user int64) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -472,7 +472,7 @@ func (m *Manager) evaluate(id int64, equity decimal.Decimal, closes []trading.Cl
 	// 连亏
 	if last != a.seen {
 		s := a.streak
-		small := equity.Mul(u.rules.MinLoss).Abs() // 比这个小的盈亏当没发生（D107：试单亏几毛钱不该锁人）
+		small := equity.Mul(u.rules.MinLoss).Abs() // 比这个小的盈亏当没发生（试单亏几毛钱不该锁人）
 		for _, c := range closes {
 			if c.Net.Abs().LessThan(small) {
 				continue
@@ -559,7 +559,7 @@ func (m *Manager) Guard(p trading.PreOrder) error {
 		}
 		return trading.NewReject("DISCIPLINE_LOCKED", kv...)
 	}
-	// 每笔风险只查手动单；没带止损的不拦（D80）
+	// 每笔风险只查手动单；没带止损的不拦
 	if (p.Source == "manual" || p.Source == "cond") && p.Stop.Sign() > 0 && p.Price.Sign() > 0 {
 		risk := p.Price.Sub(p.Stop).Abs().Mul(p.Qty)
 		limit := p.Equity.Mul(u.rules.PerTrade)
@@ -743,7 +743,7 @@ func (m *Manager) PerTradeLimit(user int64) float64 {
 	return u.rules.PerTrade.InexactFloat64()
 }
 
-// SpotGuard 现货：锁定时不能买，卖出算减仓，照做（D45）。
+// SpotGuard 现货：锁定时不能买，卖出算减仓，照做。
 func (m *Manager) SpotGuard(acct int64, inst, side string) error {
 	if side == "sell" {
 		return nil

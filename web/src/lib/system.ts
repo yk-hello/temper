@@ -1,4 +1,4 @@
-// 全站共用的系统状态：管理员有没有全局停机（D89 第 5 条）。登录后每 20 秒取一次，顶栏亮一个标记。
+// 全站共用的系统状态：管理员有没有全局停机。登录后每 20 秒取一次，顶栏亮一个标记。
 import { useEffect, useSyncExternalStore } from 'react'
 import { api } from './session'
 

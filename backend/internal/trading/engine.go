@@ -121,11 +121,11 @@ const fundingLiveWindow = 5 * time.Minute
 const fundingPauseMax = 30 * time.Second
 
 type Engine struct {
-	// OnManualFill 手动单有成交（持有 e.mu 时调用，不能回调引擎）。机器人要让路（D83）
+	// OnManualFill 手动单有成交（持有 e.mu 时调用，不能回调引擎）。机器人要让路
 	OnManualFill func(acct int64, inst string)
 	// Guard 开仓和加仓前的预检（纪律锁）。在引擎的锁里调用，不能回调引擎；返回错误就拒单。
 	Guard func(PreOrder) error
-	// Latency 模拟下单延迟（D94）：exec = 点下单到这张单按交易所当时的盘口成交，reply = 点下单到收到回报。nil = 立即成交
+	// Latency 模拟下单延迟：exec = 点下单到这张单按交易所当时的盘口成交，reply = 点下单到收到回报。nil = 立即成交
 	Latency  func(acct int64) (exec, reply time.Duration)
 	sent     map[int64][]int64 // 每个账户最近一分钟的下单时间（交易所的下单频率限制）
 	Books    *book.Store
@@ -356,7 +356,7 @@ func (e *Engine) rates(a *Account) (taker, maker decimal.Decimal) {
 // FeeMax 手续费率上限 1%：防输错（把 0.05% 写成 5%），也够模拟任何交易所的普通费率。
 var FeeMax = decimal.RequireFromString("0.01")
 
-// SetFees 改模拟账户的手续费率（D103），只影响以后的成交，已经成交的不重算。def = 回到默认。
+// SetFees 改模拟账户的手续费率，只影响以后的成交，已经成交的不重算。def = 回到默认。
 func (e *Engine) SetFees(acct int64, taker, maker decimal.Decimal, def bool) error {
 	if !def && (taker.IsNegative() || maker.IsNegative() || taker.GreaterThan(FeeMax) || maker.GreaterThan(FeeMax)) {
 		return rej("BAD_FEE", "max", "1")
@@ -394,7 +394,7 @@ func (e *Engine) CopyFees(from, to int64) {
 	e.emit(Event{Kind: "fees", Account: to, Fees: &FeesEv{Taker: *a.Taker, Maker: *a.Maker}})
 }
 
-// Fund 模拟账户随时加减资金（D103），不用重置。本金（Initial）跟着一起变，所以加进来的钱不算赚的；
+// Fund 模拟账户随时加减资金，不用重置。本金（Initial）跟着一起变，所以加进来的钱不算赚的；
 // 也记进 Transfers，纪律的"今天亏了多少"不会把它当盈亏。减的时候和转去现货一样：占着的保证金和浮盈不能拿走，
 // 本金也不能减到 0（收益率要拿它当分母）。
 func (e *Engine) Fund(acct int64, amount decimal.Decimal) error {
@@ -487,7 +487,7 @@ type OrderReq struct {
 	SL         decimal.Decimal `json:"sl"`
 	TriggerPx  decimal.Decimal `json:"trigger_px"` // 条件单的触发价
 	TriggerBy  string          `json:"trigger_by"` // mark（默认）| last：条件单和随单止盈止损的触发价类型
-	// 币安的另外几条规则（D103）
+	// 币安的另外几条规则
 	GoodTill     int64  `json:"good_till"`     // TIF = GTD 时：有效到这个时刻（毫秒），至少比现在晚 10 分钟
 	PriceMatch   string `json:"price_match"`   // 限价单不填价格，按盘口定：OPPONENT / OPPONENT_5 / _10 / _20、QUEUE / QUEUE_5 / _10 / _20
 	PriceProtect bool   `json:"price_protect"` // 条件单（和随单止盈止损）开价格保护
@@ -804,7 +804,7 @@ func (e *Engine) posLimit(a *Account, o *Order, qty decimal.Decimal, spec *Spec,
 
 // Place 下单。返回委托的最终状态（可能已经成交、部分成交挂着、或过期）。
 func (e *Engine) Place(acct int64, r OrderReq) (*Order, error) {
-	defer e.travel(acct)() // 模拟下单延迟：请求晚到交易所，回报再晚回来（D94）
+	defer e.travel(acct)() // 模拟下单延迟：请求晚到交易所，回报再晚回来
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	a, err := e.live(acct)
@@ -1116,7 +1116,7 @@ func cloneAccount(a *Account) *Account {
 // ---------- 改单、撤单 ----------
 
 func (e *Engine) Amend(acct int64, id string, price, qty, trigger decimal.Decimal) (*Order, error) {
-	defer e.travel(acct)() // 模拟下单延迟：请求晚到交易所，回报再晚回来（D94）
+	defer e.travel(acct)() // 模拟下单延迟：请求晚到交易所，回报再晚回来
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	a, err := e.live(acct)
@@ -1141,7 +1141,7 @@ func (e *Engine) Amend(acct int64, id string, price, qty, trigger decimal.Decima
 	if !ok {
 		return nil, rej("MARKET_UNAVAILABLE")
 	}
-	// 盘口过期时不接改单（D65）：改了价可能马上按过期盘口成交
+	// 盘口过期时不接改单：改了价可能马上按过期盘口成交
 	if s := e.staleFor(o.Instrument); s > 0 {
 		return nil, rej("MARKET_STALE", "s", fmt.Sprint(s))
 	}
@@ -1205,7 +1205,7 @@ func (e *Engine) Amend(acct int64, id string, price, qty, trigger decimal.Decima
 }
 
 func (e *Engine) Cancel(acct int64, id string) (*Order, error) {
-	defer e.travel(acct)() // 模拟下单延迟：请求晚到交易所，回报再晚回来（D94）
+	defer e.travel(acct)() // 模拟下单延迟：请求晚到交易所，回报再晚回来
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	a, err := e.live(acct)
@@ -1222,7 +1222,7 @@ func (e *Engine) Cancel(acct int64, id string) (*Order, error) {
 
 // CancelAll 撤掉全部委托（inst 为空时所有品种），含止盈止损。返回撤掉的数量。
 func (e *Engine) CancelAll(acct int64, inst string) (int, error) {
-	defer e.travel(acct)() // 模拟下单延迟：请求晚到交易所，回报再晚回来（D94）
+	defer e.travel(acct)() // 模拟下单延迟：请求晚到交易所，回报再晚回来
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	a, err := e.live(acct)
@@ -1243,7 +1243,7 @@ func (e *Engine) CancelAll(acct int64, inst string) (int, error) {
 
 // ClosePosition 平仓：fraction 是比例（0–1]，typ 为 market 或 limit（限价平要给价格）。
 func (e *Engine) ClosePosition(acct int64, inst string, fraction decimal.Decimal, typ string, price decimal.Decimal) (*Order, error) {
-	defer e.travel(acct)() // 模拟下单延迟：请求晚到交易所，回报再晚回来（D94）
+	defer e.travel(acct)() // 模拟下单延迟：请求晚到交易所，回报再晚回来
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	a, err := e.live(acct)
@@ -1278,7 +1278,7 @@ func (e *Engine) closePos(a *Account, inst string, fraction decimal.Decimal, typ
 
 // CloseAll 一键全平：所有仓位市价全平。
 func (e *Engine) CloseAll(acct int64) ([]*Order, error) {
-	defer e.travel(acct)() // 模拟下单延迟：请求晚到交易所，回报再晚回来（D94）
+	defer e.travel(acct)() // 模拟下单延迟：请求晚到交易所，回报再晚回来
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	a, err := e.live(acct)
@@ -1391,7 +1391,7 @@ func (e *Engine) SetMode(acct int64, inst, mode string) error {
 
 // SetTPSL 设在持仓上的止盈止损。nil = 不改；0 = 取消。
 func (e *Engine) SetTPSL(acct int64, inst string, tp, sl *decimal.Decimal, by string) error {
-	defer e.travel(acct)() // 模拟下单延迟：请求晚到交易所，回报再晚回来（D94）
+	defer e.travel(acct)() // 模拟下单延迟：请求晚到交易所，回报再晚回来
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	a, err := e.live(acct)

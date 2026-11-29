@@ -88,7 +88,7 @@ export function usdCellF(u: number): number {
   return Math.min(255, (Math.log(u / Q_LO) / Math.log(Q_HI / Q_LO)) * 255)
 }
 
-/** 频谱配色：青（默认，D85 第 11 条）或灰（D82）。两种都是越亮金额越大 */
+/** 频谱配色：青（默认）或灰。两种都是越亮金额越大 */
 export type HeatRamp = 'gray' | 'teal'
 let ramp: HeatRamp = (() => { try { return localStorage.getItem('qs.heatRamp') === 'gray' ? 'gray' : 'teal' } catch { return 'teal' } })()
 export const getHeatRamp = () => ramp

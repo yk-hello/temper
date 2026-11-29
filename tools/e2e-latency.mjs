@@ -1,4 +1,4 @@
-// 模拟下单延迟（D94）的检查：选地区以后，下单真的晚到、按到达时的盘口成交；界面写着延迟多少。
+// 模拟下单延迟的检查：选地区以后，下单真的晚到、按到达时的盘口成交；界面写着延迟多少。
 // 会注册账号、下单，只能对着测试环境跑（不要对着 8080）。
 //   node tools/e2e-latency.mjs <截图目录> <网址>
 import { chromium } from 'playwright'
@@ -30,7 +30,7 @@ await call('POST', '/api/discipline/enabled', { on: false, trade_password: tp })
 const acct = (await call('GET', '/api/paper-accounts')).b.accounts[0].id
 
 const i0 = await call('GET', '/api/trade/latency')
-ok(i0.s === 200 && i0.b.mode === 'measured' && i0.b.regions.length === 8, `默认跟随实测，8 个地区（中国大陆那一项删了，D99）（${i0.b?.mode}）`)
+ok(i0.s === 200 && i0.b.mode === 'measured' && i0.b.regions.length === 8, `默认跟随实测，8 个地区（中国大陆那一项删了）（${i0.b?.mode}）`)
 ok(i0.b.measured_ms === null, '模拟行情测不到往返时间：跟随实测时立即成交')
 ok((await call('PUT', '/api/trade/latency', { mode: 'mars' })).s === 400, '不认识的地区被拒')
 

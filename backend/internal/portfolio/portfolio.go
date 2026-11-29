@@ -1,7 +1,7 @@
-// Package portfolio 是策略的模型组合（D11）：把 qsig 的目标权重变成订单、算净值、做风控
+// Package portfolio 是策略的模型组合：把 qsig 的目标权重变成订单、算净值、做风控
 // （止损止盈、单日熔断、halt）。04 第 1、5 节的规则都在这里落地。
 //
-// 成交、手续费、资金费、强平都交给 trading 引擎（D74）：每个策略一个系统账户，
+// 成交、手续费、资金费、强平都交给 trading 引擎：每个策略一个系统账户，
 // 和用户的模拟账户同一套算法。这里只记引擎不知道的事：目标权重、止损止盈比例、暂停、熔断。
 package portfolio
 
@@ -664,5 +664,5 @@ func (p *Portfolio) Restore(snap *Snap, execs map[string][]Execution, nav []NAVP
 }
 
 // StoreKey 这个组合在 portfolio_state、nav_points 表里的键。
-// 按账户算，不用策略 id：搬引擎之前的旧记录还留在表里，新战绩从零开始（D74、12 的 3.1）。
+// 按账户算，不用策略 id：搬引擎之前的旧记录还留在表里，新战绩从零开始（12 的 3.1）。
 func StoreKey(acct int64) string { return fmt.Sprintf("acct:%d", acct) }
