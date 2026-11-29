@@ -6,6 +6,7 @@ import { Money } from '../../ui/Money'
 import { baseOf, fmtPrice, priceDecimals } from '../../lib/format'
 import { fmtTime, useT, type Key } from '../../lib/i18n'
 import { PRACTICE_FEE, practicePnl } from '../../lib/journal'
+import { practiceStartIndex, validPracticeAmount } from '../../lib/practice'
 import type { Candle } from '../../lib/demo'
 import { fmtSigned } from '../trade/OrderPanel'
 
@@ -38,10 +39,13 @@ export default function Practice() {
     const before = start + 800 * iv.ms
     fetch(`/api/candles?instrument=${inst}&interval=${iv.value}&before=${before}&limit=1000`).then((r) => r.json()).then((d: Candle[]) => {
       if (!alive) return
-      const list = (d ?? []).filter((b) => b.t < Date.now())
-      setBars(list)
-      setError(list.length < 10)
-      setN(Math.min(Math.max(Math.min(CONTEXT, list.length >> 1), list.findIndex((b) => b.t >= start)), Math.max(0, list.length - 1)))
+      const now = Date.now()
+      const list = (d ?? []).filter((b) => b.t + iv.ms <= now)
+      const first = practiceStartIndex(list, start)
+      if (first < 0) { setError(true); return }
+      const contextStart = Math.max(0, first - CONTEXT)
+      setBars(list.slice(contextStart))
+      setN(first - contextStart)
     }).catch(() => { if (alive) setError(true) })
     return () => { alive = false }
   }, [inst, iv.value, iv.ms, startDay])
@@ -56,7 +60,7 @@ export default function Practice() {
   const open = (side: 'long' | 'short') => {
     if (!cur || pos) return
     const v = Number(notional)
-    if (!(v > 0)) return
+    if (!validPracticeAmount(v)) return
     setPos({ side, entry: cur.c, notional: v, t: cur.t })
   }
   const close = () => {
