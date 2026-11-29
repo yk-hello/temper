@@ -4,19 +4,35 @@
 import { useSyncExternalStore } from 'react'
 
 const subs = new Set<() => void>()
-let search = location.search
+let params = new URLSearchParams(location.search)
 /** 这次打开（或刷新）页面时的地址：登录页"刷新回首页"只看它，页面里点过去的不算 */
 export const bootSearch = location.search
 
+// 页面都通过 query 寻址。用构建配置的绝对入口（默认 /），不要把 SPA fallback 收到的路径当作部署前缀。
+const base = import.meta.env.BASE_URL
+const appPath = base.startsWith('/') ? base : '/'
+function normalizePath() {
+  if (location.pathname !== appPath) history.replaceState(history.state, '', appPath + location.search + location.hash)
+}
+normalizePath()
+
 function emit() {
-  search = location.search
+  params = new URLSearchParams(location.search)
   subs.forEach((f) => f())
 }
-window.addEventListener('popstate', emit)
+window.addEventListener('popstate', () => { normalizePath(); emit() })
+
+function subscribe(f: () => void) {
+  subs.add(f)
+  return () => { subs.delete(f) }
+}
+
+export function useRouteParam(key: string): string | null {
+  return useSyncExternalStore(subscribe, () => params.get(key))
+}
 
 export function usePage(): string {
-  const s = useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f) }, () => search)
-  return new URLSearchParams(s).get('page') ?? ''
+  return useRouteParam('page') ?? ''
 }
 
 // 登录、注册以后回到刚才的页面（11-27 外部反馈：没登录点"去接入策略"，登完被扔回首页，要自己重新找）。
@@ -34,10 +50,12 @@ export function takeBack(): string {
   return isLogin(v) ? '' : v
 }
 
+const hrefFor = (page: string) => appPath + (page ? `?page=${page}` : '')
+
 /** 跳到 ?page=xxx（空字符串回到行情页）。replace：不留历史记录（例如登录成功后）。 */
 export function go(page: string, replace = false) {
-  const url = page ? `?page=${page}` : location.pathname
-  if (url === location.search || (!page && !location.search)) return
+  const url = hrefFor(page)
+  if (url === location.pathname + location.search) return
   if (isLogin(page)) {
     const q = new URLSearchParams(location.search)
     const cur = q.get('page') ?? ''
@@ -62,16 +80,15 @@ export function setParam(page: string, key: string, value: string | null) {
   if ((q.get('page') ?? '') !== page || !q.has(key) || q.get(key) === value) return
   if (value === null) q.delete(key)
   else q.set(key, value)
-  q.delete('page')
   const rest = q.toString()
-  history.replaceState(history.state, '', `?page=${page}${rest ? `&${rest}` : ''}`)
-  search = location.search // 页面没变，不用通知别人
+  history.replaceState(history.state, '', appPath + (rest ? `?${rest}` : '') + location.hash)
+  emit()
 }
 
 /** 链接点击：普通左键走内部切换，Ctrl/⌘/中键照常新开标签页 */
 export function linkProps(page: string) {
   return {
-    href: page ? `?page=${page}` : '?',
+    href: hrefFor(page),
     onClick: (e: React.MouseEvent) => {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
       e.preventDefault()

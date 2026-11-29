@@ -34,7 +34,7 @@ import { flyText, growFrom, lastAnchor, reducedMotion, shrinkTo, type Anchor } f
 import { getPrefs, hotKey, hotLabel } from '../lib/prefs'
 import { clock } from '../lib/gfx'
 import { isRunning, useFollows, usePoll, type Decision, type StrategyState, type StrategyStatus } from '../lib/follow'
-import { linkProps, setParam } from '../lib/route'
+import { linkProps, setParam, usePage, useRouteParam } from '../lib/route'
 import { hms, lockLeft, ruleName, useDiscipline, useTick } from '../lib/discipline'
 import '../styles/risk.css'
 import { DecisionFeed, Locked } from './ai/Decisions'
@@ -63,24 +63,28 @@ function savedIv(): string {
 }
 
 type ChartMode = 'candle' | 'step' | 'heat' | 'flow'
+const chartMode = (v: string | null): ChartMode => v === 'step' || v === 'heat' || v === 'flow' ? v : 'candle'
 
 export default function Market() {
   const t = useT()
   const lang = useLang()
+  const page = usePage()
   // 品种：网址里带的（从点阵点进来）优先，其次上次看的
-  const [selected, setSelectedRaw] = useState(() => {
-    const u = new URLSearchParams(location.search).get('i')
-    if (u) return u
+  const urlInst = useRouteParam('i')
+  const [savedInst, setSelectedRaw] = useState(() => {
     try { return localStorage.getItem('qs.inst') || 'BTC-PERP' } catch { return 'BTC-PERP' }
   })
-  const setSelected = (v: string) => { setSelectedRaw(v); setParam('trade', 'i', v); try { localStorage.setItem('qs.inst', v) } catch { /* 忽略 */ } } // 地址栏里的品种跟着换：刷新、去登录再回来都还是这个
+  const selected = urlInst || savedInst
+  const setSelected = (v: string) => { setSelectedRaw(v); setParam(page, 'i', v); try { localStorage.setItem('qs.inst', v) } catch { /* 忽略 */ } } // 地址栏里的品种跟着换：刷新、去登录再回来都还是这个
   const { snap, conn, history, version, book } = useMarket(selected)
   const now = useNow(1000)
   const [ivKey, setIvKey] = useState(savedIv)
   const pickIv = (v: string) => { setIvKey(v); try { localStorage.setItem(IV_KEY, v) } catch { /* 忽略 */ } }
   const spot = spotInst(selected)
-  const [mode0, setModeRaw] = useState<ChartMode>(() => { try { const v = new URLSearchParams(location.search).get('chart') ?? localStorage.getItem('qs.chartMode'); return v === 'heat' || v === 'flow' ? v : 'candle' } catch { return 'candle' } })
-  const setMode = (v: ChartMode) => { setModeRaw(v); setParam('trade', 'chart', v === 'heat' || v === 'flow' ? v : null); try { localStorage.setItem('qs.chartMode', v === 'heat' || v === 'flow' ? v : 'candle') } catch { /* 忽略 */ } }
+  const urlMode = useRouteParam('chart')
+  const [savedMode, setModeRaw] = useState<ChartMode>(() => { try { return chartMode(localStorage.getItem('qs.chartMode')) } catch { return 'candle' } })
+  const mode0 = urlMode === null ? savedMode : chartMode(urlMode)
+  const setMode = (v: ChartMode) => { setModeRaw(v); setParam(page, 'chart', v === 'candle' ? null : v); try { localStorage.setItem('qs.chartMode', v) } catch { /* 忽略 */ } }
   const [heatSpan, setHeatSpan] = useHeatSpan()
   const [heatLayers, setHeatLayers] = useHeatLayers()
   const [heatFloor, setHeatFloor] = useHeatFloor()
@@ -92,7 +96,7 @@ export default function Market() {
     window.addEventListener('qs:pick', pick)
     window.addEventListener('qs:cancel-all', cancel)
     return () => { window.removeEventListener('qs:pick', pick); window.removeEventListener('qs:cancel-all', cancel) }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [page]) // eslint-disable-line react-hooks/exhaustive-deps
   // 自选（2.29）：大屏最左一列；窄屏在标签页里；笔记本在品种下拉里
   const [watch, setWatch] = useState<string[]>(() => { try { const v = JSON.parse(localStorage.getItem('qs.watch') ?? 'null'); return Array.isArray(v) ? v : ['BTC-PERP', 'ETH-PERP', 'SOL-PERP'] } catch { return ['BTC-PERP', 'ETH-PERP', 'SOL-PERP'] } })
   const toggleWatch = (x: string) => setWatch((w) => { const n = w.includes(x) ? w.filter((y) => y !== x) : [...w, x]; try { localStorage.setItem('qs.watch', JSON.stringify(n)) } catch { /* 忽略 */ } return n })

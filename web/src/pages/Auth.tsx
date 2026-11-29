@@ -5,7 +5,7 @@ import { useT, useLang, setLang, errText } from '../lib/i18n'
 import { BRAND } from '../lib/brand'
 import { api, ApiError, setUser, useSession, type User } from '../lib/session'
 import { markWizardPending } from '../lib/follow'
-import { bootSearch, go, linkProps, setParam, takeBack } from '../lib/route'
+import { bootSearch, go, linkProps, setParam, takeBack, useRouteParam } from '../lib/route'
 import { useMarket } from '../lib/useMarket'
 import { baseOf, fmtPct, fmtPrice, sign } from '../lib/format'
 import { Field, FormError } from '../ui/Field'
@@ -22,7 +22,14 @@ export default function Auth() {
   const t = useT()
   const lang = useLang()
   const s = useSession()
-  const [mode, setMode] = useState<Mode>(() => (new URLSearchParams(location.search).get('mode') === 'register' ? 'register' : 'login'))
+  const routeMode = useRouteParam('mode')
+  const [localMode, setLocalMode] = useState<Mode>('login')
+  const mode = routeMode === null ? localMode : routeMode === 'register' ? 'register' : 'login'
+  const switchMode = () => {
+    const next = mode === 'login' ? 'register' : 'login'
+    if (routeMode === null || next === 'login') setLocalMode(next)
+    setParam('login', 'mode', next === 'register' ? next : null)
+  }
   const [verify, setVerify] = useState<{ email: string; dev?: string } | null>(null)
   const [tfa, setTfa] = useState<string | null>(null) // 二次验证：密码对了、还差验证码
   const [forgot, setForgot] = useState(false) // 忘记密码（1.12）
@@ -74,7 +81,7 @@ export default function Auth() {
               {(
                 <p className="au-switch">
                   {t(mode === 'login' ? 'auth.toRegister' : 'auth.toLogin')}{' '}
-                  <button type="button" className="au-link" onClick={() => { const m = mode === 'login' ? 'register' : 'login'; setMode(m); setParam('login', 'mode', m === 'register' ? 'register' : null) }}>
+                  <button type="button" className="au-link" onClick={switchMode}>
                     {t(mode === 'login' ? 'auth.toRegisterLink' : 'auth.toLoginLink')}
                   </button>
                 </p>

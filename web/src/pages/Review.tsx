@@ -7,7 +7,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ChangeEvent 
 import { errText, fmtTime, useLang, useT, tr, type Key, listSep } from '../lib/i18n'
 import { api, ApiError, useSession } from '../lib/session'
 import { baseOf, fmtPrice } from '../lib/format'
-import { linkProps, setParam } from '../lib/route'
+import { linkProps, setParam, useRouteParam } from '../lib/route'
 import { toast, usePrivate } from '../lib/privacy'
 import { usePaperAccounts } from '../lib/trade'
 import { holdText, median, tzOffsetMin, type Excursion, type Finding, type JStats, type JTrade, type Note, type Origin, type Playbook, type Stat } from '../lib/journal'
@@ -60,8 +60,16 @@ export default function Review() {
   const t = useT()
   const s = useSession()
   const { current } = usePaperAccounts(true)
-  const [tab, setTabRaw] = useState<Tab>(() => { const v = new URLSearchParams(location.search).get('tab'); return TABS.includes(v as Tab) ? (v as Tab) : 'log' })
-  const setTab = (v: Tab) => { setTabRaw(v); setParam('review', 'tab', v) } // 地址栏写了 tab 的，跟着换
+  const routeTab = useRouteParam('tab')
+  const [localTab, setTabRaw] = useState<Tab>('log')
+  const tab = routeTab === null ? localTab : TABS.includes(routeTab as Tab) ? (routeTab as Tab) : 'log'
+  // 还没有交易时只自动切一次，之后听用户的。
+  const autoPractice = useRef(!routeTab)
+  const setTab = (v: Tab) => {
+    autoPractice.current = false
+    if (!routeTab) setTabRaw(v)
+    setParam('review', 'tab', v)
+  }
   const [origin, setOrigin] = useState<Origin>('manual')
   const acct = current?.id ?? null // 看哪个账户：顶栏的账户切换，这里不再单独选
   const [ver, setVer] = useState(0)
@@ -73,8 +81,6 @@ export default function Review() {
   const pbs = useJ<{ playbooks: Playbook[] }>(s.state === 'in' ? '/api/journal/playbooks' : null, ver)
   const [picked, setPicked] = useState<string | null>(null)
   const all = stats.data?.stats.all
-  // 还没有交易时，第一屏不放空表，进回放练习。只自动切一次，之后听用户的。
-  const autoPractice = useRef(!new URLSearchParams(location.search).get('tab'))
   // 看所有来源：账户里只有 AI 或机器人的交易时，不能切走，否则连切换来源的按钮都看不到
   const everything = useJ<{ stats: JStats }>(q && `${q}/stats?origin=all&tz=${tzOffsetMin()}`, ver)
   const noTrades = everything.data?.stats.all.n === 0
@@ -89,8 +95,8 @@ export default function Review() {
   useEffect(() => {
     if (!autoPractice.current || !everything.data) return
     autoPractice.current = false
-    if (noTrades) setTab('practice')
-  }, [everything.data, noTrades])
+    if (noTrades && !routeTab) setTab('practice')
+  }, [everything.data, noTrades, routeTab])
   const playbooks = pbs.data?.playbooks ?? []
   if (s.state === 'out') {
     return (
