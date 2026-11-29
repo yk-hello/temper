@@ -1,5 +1,5 @@
 // 足迹图的手算样例（12 的 V.11）和持仓量摘要（V.13）。node tools/test-flow.mjs
-import { mergeBar, nice125, niceUp125, oiSummary } from '../web/src/lib/flowCalc.ts'
+import { mergeBar, niceUp125, oiSummary } from '../web/src/lib/flowCalc.ts'
 import { practicePnl } from '../web/src/lib/journal.ts'
 
 let fail = 0
@@ -34,8 +34,6 @@ eq(n.levels.map((x) => [x.p, x.b]), [[100, 1], [105, 2], [110, 4]], '价格落�
 // 只有一侧成交、零星几笔：不算失衡
 const q = mergeBar({ t: 0, l: [{ p: 100, b: 0.1, s: 5 }, { p: 110, b: 5, s: 5 }] }, 10)
 eq(q.levels[0].imb, 0, '一档既有买方又有卖方失衡时都不标，或者量太小不标')
-
-eq([nice125(0.7), nice125(0.8), nice125(2.6), nice125(40), nice125(0)], [0.5, 1, 2, 50, 0], '档位取整到 1、2、5')
 
 eq([niceUp125(0.7), niceUp125(1), niceUp125(1.4), niceUp125(2.6), niceUp125(40), niceUp125(0)], [1, 1, 2, 5, 50, 0], '显示档位只往宽里取')
 
