@@ -355,7 +355,7 @@ a.mark { color: var(--t1); text-decoration: none; }
 @media (max-width: 480px) {
   .bar-bell { position: static; }
   .bar-bell-btn { padding: 0 7px; }
-  .bar-bell-pop { position: fixed; left: 8px; right: 8px; width: auto; top: 44px; }
+  .bar-bell-pop { right: 8px; width: calc(100vw - 16px); }
   .nt-row { grid-template-columns: 1fr; }
 }
 
@@ -398,7 +398,11 @@ a.mark { color: var(--t1); text-decoration: none; }
 .bar.f8 .nav { flex: 1 1 auto; min-width: 0; }
 @media (max-width: 480px) {
   .bar .bar-user .bar-user-ic { display: block; }
-  .bar .nav { flex: 1 1 auto; min-width: 0; }
+  /* 导航和右侧按钮放不进一行时，让按钮换行，不裁掉导航入口。 */
+  .bar { height: auto; flex-wrap: wrap; }
+  .bar .nav { flex: 1 0 auto; max-width: 100%; }
+  .bar .nav, .bar .bar-right { min-height: 39px; }
+  .bar .bar-right { position: relative; }
   .bar .bar-help-btn { width: 26px; }
 }
 
@@ -456,7 +460,7 @@ input::-ms-reveal, input::-ms-clear { display: none; }
   .sw { position: static; }
   .sw-btn { padding: 0 6px; gap: 4px; }
   .sw-btn svg { display: none; }
-  .sw-pop { position: fixed; left: 8px; right: 8px; width: auto; top: 44px; }
+  .sw-pop { right: 8px; width: calc(100vw - 16px); }
 }
 @media (prefers-reduced-motion: reduce) { .sw-pop { animation: none; } .sw-btn svg { transition: none; } }
 

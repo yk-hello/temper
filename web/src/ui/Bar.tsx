@@ -84,7 +84,8 @@ export function Bar({ page, children }: { page: string; children?: ReactNode }) 
     const cur = n?.querySelector<HTMLElement>('[aria-current=page]')
     if (!n || !cur || n.scrollWidth <= n.clientWidth) return
     const a = cur.getBoundingClientRect(), b = n.getBoundingClientRect()
-    if (a.left < b.left || a.right > b.right) n.scrollLeft += a.left - b.left - 8
+    if (a.left < b.left) n.scrollLeft += a.left - b.left
+    else if (a.right > b.right) n.scrollLeft += a.right - b.right
   }
   useLayoutEffect(showCurrent, [page])
   // 放不下时逐级让位（ui.css 的 f1…f8）：按实际宽度量，不靠猜屏幕宽度。英文更长、交易页读数更多、账户切换和铃铛是登录后才出来的
