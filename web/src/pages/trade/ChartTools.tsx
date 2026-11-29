@@ -1,5 +1,5 @@
 // K 线图标题栏上的"指标"和"画线"（12 的 V.1、V.2）。弹层从按钮长出来，点别处或按 Esc 关。
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useT, type Key } from '../../lib/i18n'
 import { growFrom, lastAnchor } from '../../lib/anchor'
@@ -9,6 +9,9 @@ function Pop({ label, active, children, testId }: { label: string; active?: bool
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const pop = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const id = useId()
+  const close = () => { setOpen(false); trigger.current?.focus() }
   const [place, setPlace] = useState<CSSProperties>({})
   useLayoutEffect(() => {
     if (!open || !pop.current || !box.current) return
@@ -30,10 +33,35 @@ function Pop({ label, active, children, testId }: { label: string; active?: bool
     window.addEventListener('keydown', key)
     return () => { document.removeEventListener('pointerdown', away); window.removeEventListener('keydown', key) }
   }, [open])
+  const onKey = (e: ReactKeyEvent) => {
+    if (!open) return
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      e.stopPropagation()
+      close()
+    } else if (e.key === 'Tab') {
+      // 弹层挂在 body 尾部，手动接上按钮与弹层两端的 Tab 顺序，不困住焦点。
+      const controls = pop.current?.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)')
+      if (!controls?.length) return
+      const first = controls[0], last = controls[controls.length - 1]
+      if (!e.shiftKey && e.target === trigger.current) {
+        e.preventDefault()
+        first.focus()
+      } else if (e.shiftKey && e.target === first) {
+        e.preventDefault()
+        trigger.current?.focus()
+      } else if (!e.shiftKey && e.target === last) {
+        // 从触发按钮继续浏览器的默认 Tab，进入工具栏的下一项。
+        close()
+      }
+    }
+  }
   return (
-    <div className="ct" ref={box}>
-      <button type="button" className={`ct-btn ${active ? 'on' : ''}`} data-ct={testId} aria-expanded={open} onClick={() => setOpen(!open)}>{label}</button>
-      {open && createPortal(<div className="ct-pop" ref={pop} style={place} onClick={(e) => { if ((e.target as HTMLElement).closest('[data-close]')) setOpen(false) }}>{children}</div>, document.body)}
+    <div className="ct" ref={box} onKeyDown={onKey} onBlur={(e) => {
+      if (e.relatedTarget && !box.current?.contains(e.relatedTarget) && !pop.current?.contains(e.relatedTarget)) setOpen(false)
+    }}>
+      <button type="button" ref={trigger} className={`ct-btn ${active ? 'on' : ''}`} data-ct={testId} aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}>{label}</button>
+      {open && createPortal(<div id={id} className="ct-pop" ref={pop} style={place} onClick={(e) => { if ((e.target as HTMLElement).closest('[data-close]')) close() }}>{children}</div>, document.body)}
     </div>
   )
 }
