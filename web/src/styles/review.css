@@ -189,6 +189,8 @@
   .rv-prac-main { flex-direction: column; }
   .rv-prac-side { width: auto; max-height: 45%; overflow: auto; border-left: 0; border-top: var(--hair) solid var(--rule); }
   .rv-r-body { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+  .rv-r-head { height: auto; min-height: 40px; flex-wrap: wrap; gap: 4px 10px; padding-block: 4px; }
+  .rv-r-head .seg { flex: none; }
   .rv-r-clock { min-width: 0; }
   .rv-head .rv-tools { width: 100%; }
   .rv-tags, .rv-table th:nth-child(8), .rv-table td:nth-child(8) { display: none; }
