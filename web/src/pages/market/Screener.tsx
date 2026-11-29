@@ -42,11 +42,13 @@ export function Screener() {
   const rows = useMemo(() => {
     const qq = q.trim().toUpperCase()
     const list = (data?.rows ?? []).filter((r) => p.keep(r, stars) && (!qq || r.s.includes(qq)))
-    const val = (r: ScanRow): number | string => (col === 's' ? r.s : col === 'funding' ? Math.abs(r.funding ?? -1) : ((r[col] as number | null | undefined) ?? -Infinity))
     return list.sort((a, b) => {
-      const x = val(a), y = val(b)
-      const c = typeof x === 'string' ? x.localeCompare(y as string) : (x as number) - (y as number)
-      return desc ? -c : c
+      if (col === 's') return desc ? b.s.localeCompare(a.s) : a.s.localeCompare(b.s)
+      const x = a[col], y = b[col]
+      // 缺失值始终放最后；预设按绝对值筛选，排序按原值（保留正负号）。
+      if (x == null) return y == null ? 0 : 1
+      if (y == null) return -1
+      return desc ? y - x : x - y
     })
   }, [data, preset, q, col, desc, stars]) // eslint-disable-line react-hooks/exhaustive-deps
   const star = (i: string) => {

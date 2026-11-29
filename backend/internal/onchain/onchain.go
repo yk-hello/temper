@@ -483,7 +483,7 @@ func (s *Scanner) Whales(coin string, n int) []Whale {
 func (s *Scanner) Events(coin string, minValue float64, n int) []Event {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	var out []Event
+	out := []Event{} // 没有符合条件的动作时，JSON 返回 [] 而不是 null。
 	for i := len(s.events) - 1; i >= 0 && len(out) < n; i-- {
 		e := s.events[i]
 		if (coin == "" || e.Coin == coin) && e.Value >= minValue {

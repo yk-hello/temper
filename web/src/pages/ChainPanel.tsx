@@ -25,7 +25,9 @@ export function ChainBody({ coin, dec }: { coin: string; dec: number }) {
   const t = useT()
   const map = usePoll<LiqMap>(`/api/onchain/liqmap?coin=${coin}&range=0.2&bins=200`, 30_000)
   const whales = usePoll<ChainWhale[]>(`/api/onchain/whales?coin=${coin}&n=60`, 30_000).data
-  const events = usePoll<ChainEvent[]>(`/api/onchain/events?coin=${coin}&min=50000&n=80`, 10_000).data
+  const { data: eventData, status: eventStatus } = usePoll<ChainEvent[] | null>(`/api/onchain/events?coin=${coin}&min=50000&n=80`, 10_000)
+  // 旧接口在没有动作时回 200 + null；只有成功才把它当作空列表。
+  const events = eventStatus === 200 ? eventData ?? [] : null
   const pnl = usePoll<PnLDist>(`/api/onchain/pnl?coin=${coin}`, 60_000).data
   const [pane, setPane] = useState<Pane>('map')
   const [narrow, setNarrow] = useState(() => window.innerWidth < 1100)
@@ -95,7 +97,7 @@ export function ChainBody({ coin, dec }: { coin: string; dec: number }) {
           <section className="cn-events">
             <div className="cn-head" title={t('cn.hintLag')}><span>{t('cn.eventsTitle')}</span><em>{t('cn.eventsSub')}</em></div>
             <div className="cn-scroll">
-              {(events ?? []).map((e, i) => {
+              {events?.map((e, i) => {
                 const long = e.to_size > 0 || (e.kind === 'close' && e.from_size > 0)
                 return (
                   <a className="cn-ev" key={`${e.time}-${e.address}-${i}`} href={explorer(e.address)} target="_blank" rel="noopener noreferrer" title={t('cn.tipLag', { n: Math.round(e.lag_ms / 1000) })}>
@@ -107,7 +109,9 @@ export function ChainBody({ coin, dec }: { coin: string; dec: number }) {
                   </a>
                 )
               })}
-              {events && events.length === 0 && <p className="fl-empty">{t('cn.noEvents')}</p>}
+              {eventStatus === 0 && <p className="fl-empty">{t('common.loading')}</p>}
+              {eventStatus !== 0 && eventStatus !== 200 && <p className="fl-empty">{t('td.na')}</p>}
+              {events?.length === 0 && <p className="fl-empty">{t('cn.noEvents')}</p>}
             </div>
           </section>
         )}
