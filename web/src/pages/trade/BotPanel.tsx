@@ -1,6 +1,6 @@
 // 机器人的参数面板和列表：面板是主体，每个值都能键入；图和面板实时同步，不碰图也能设完。
 // 旁边只写算好的数字：扣费后每格净赚、占用资金、最多亏多少、强平价。
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { api, type PaperAccount } from '../../lib/session'
 import { acctName, errText, fmtTime, latinWord, tr, useT, type Key, colon } from '../../lib/i18n'
 import { baseOf, fmtPrice, numIn } from '../../lib/format'
@@ -9,7 +9,7 @@ import { Dialog } from '../../ui/Dialog'
 import { Money } from '../../ui/Money'
 import { toast, usePrivate } from '../../lib/privacy'
 import { rejectText } from '../../lib/trade'
-import { cleanParams, refreshBots, usePlan, type Bot, type BotKind, type BotParams, type BotPlan } from '../../lib/bots'
+import { cleanParams, refreshBots, usePlan, type Bot, type BotKind, type BotParams, type BotPlan, type BotPreview } from '../../lib/bots'
 import { locDec, numLocale } from '../../lib/tz'
 
 const num = (v: string | number | undefined, d = 2) => Number(v ?? 0).toLocaleString(numLocale(), { minimumFractionDigits: d, maximumFractionDigits: d })
@@ -50,7 +50,7 @@ export function BotPanel({ busy: coinBusy, hasPos = false, inst, last, dec, spot
   form: BotParams | null; setForm: (p: BotParams | null) => void; kind: BotKind; setKind: (k: BotKind) => void; onPlan: (p: BotPlan | null) => void
 }) {
   const t = useT()
-  const [confirm, setConfirm] = useState(false)
+  const [confirm, setConfirm] = useState<BotPreview | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const kinds: BotKind[] = spot ? ['spot_grid', 'dca', 'dip', 'plan'] : ['perp_grid', 'dca', 'dip']
@@ -60,17 +60,21 @@ export function BotPanel({ busy: coinBusy, hasPos = false, inst, last, dec, spot
   const up = (patch: Partial<BotParams>) => { if (form) setForm({ ...form, ...patch }) }
   const pick = (k: BotKind) => { setKind(k); setErr(''); setForm(last > 0 ? draftOf(k, inst, last, dec) : null) }
   const params = useMemo(() => (form ? cleanParams(form) : null), [form])
-  const { plan, err: planErr } = usePlan(form && kinds.includes(kind) ? kind : null, params)
-  useEffect(() => { onPlan(plan) }, [plan]) // eslint-disable-line react-hooks/exhaustive-deps
+  const { preview, err: planErr } = usePlan(kind, current?.id ?? null, params?.instrument === inst && kinds.includes(kind) ? params : null)
+  const plan = preview?.plan ?? null
+  useLayoutEffect(() => { onPlan(plan) }, [plan, onPlan])
+  const eligible = !coinBusy && !hasPos
+  const confirmation = eligible && confirm === preview ? confirm : null
+  useEffect(() => { if (confirm && !confirmation) setConfirm(null) }, [confirm, confirmation])
   const start = async () => {
-    if (!current || !params) return
+    if (!confirmation || busy) return
     setBusy(true); setErr('')
     try {
-      await api('POST', '/api/bots', { kind, account: current.id, params, confirm: true })
+      await api('POST', '/api/bots', { ...confirmation.input, confirm: true })
       refreshBots()
-      setConfirm(false)
+      setConfirm(null)
       toast(t('bt.started'))
-    } catch (e) { setErr(rejectText(e)); setConfirm(false) } finally { setBusy(false) }
+    } catch (e) { setErr(rejectText(e)); setConfirm(null) } finally { setBusy(false) }
   }
   if (!current) return <div className="op-login"><p>{t('ls.login')}</p></div>
   const grid = kind === 'spot_grid' || kind === 'perp_grid'
@@ -159,17 +163,17 @@ export function BotPanel({ busy: coinBusy, hasPos = false, inst, last, dec, spot
       {coinBusy && <p className="bt-warn">{t('err.BOT_COIN_BUSY')}</p>}
       {/* 这个币上有手动仓位：合约机器人开不了，先说清楚、按钮变灰，不要等点了确认才报错（11-17 走查） */}
       {!coinBusy && hasPos && <p className="bt-warn" data-bot-haspos>{t('err.BOT_COIN_HAS_POSITION')}</p>}
-      <button type="button" className="op-submit buy" disabled={!plan || busy || coinBusy || hasPos} data-bot-start onClick={() => setConfirm(true)}>{t('bt.start', { kind: latinWord(t(`bt.k.${kind}` as Key)).trimEnd() })}</button>
-      <Dialog open={confirm} title={t('bt.start', { kind: latinWord(t(`bt.k.${kind}` as Key)).trimEnd() })} onClose={() => setConfirm(false)}>
-        <div className="au-form">
-          <p className="dlg-text">{t('bt.confirm', { inst: base, need: num(plan?.need) })}</p>
-          <PlanBox kind={kind} plan={plan} base={base} dec={dec} last={last} />
+      <button type="button" className="op-submit buy" disabled={!preview || busy || !eligible} data-bot-start onClick={() => { if (preview && eligible && !busy) setConfirm(preview) }}>{t('bt.start', { kind: latinWord(t(`bt.k.${kind}` as Key)).trimEnd() })}</button>
+      <Dialog open={!!confirmation} title={t('bt.start', { kind: latinWord(t(`bt.k.${kind}` as Key)).trimEnd() })} onClose={() => setConfirm(null)}>
+        {confirmation && <div className="au-form">
+          <p className="dlg-text">{t('bt.confirm', { inst: baseOf(confirmation.input.params.instrument), need: num(confirmation.plan.need) })}</p>
+          <PlanBox kind={confirmation.input.kind} plan={confirmation.plan} base={base} dec={dec} last={last} />
           <p className="dlg-text op-small">{t('bt.confirmNote')}</p>
           <div className="dlg-btns">
-            <button type="button" className="btn ghost" onClick={() => setConfirm(false)}>{t('common.cancel')}</button>
+            <button type="button" className="btn ghost" onClick={() => setConfirm(null)}>{t('common.cancel')}</button>
             <button type="button" className="btn primary" disabled={busy} data-bot-confirm onClick={() => void start()}>{t('bt.startDo')}</button>
           </div>
-        </div>
+        </div>}
       </Dialog>
     </div>
   )

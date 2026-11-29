@@ -1,5 +1,5 @@
 // 交易机器人。
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { api } from './session'
 import { toastNotice } from './privacy'
 import { latinWord, tr, type Key } from './i18n'
@@ -62,26 +62,33 @@ export function useBots(on: boolean): { bots: Bot[]; order: string[] } | null {
   return on ? cache : null
 }
 
-/** 参数变了就重新算（停顿 250 毫秒） */
-export function usePlan(kind: BotKind | null, params: BotParams | null): { plan: BotPlan | null; err: { code: string; params?: Record<string, string> } | null } {
-  const [out, setOut] = useState<{ plan: BotPlan | null; err: { code: string; params?: Record<string, string> } | null }>({ plan: null, err: null })
-  const key = kind && params ? JSON.stringify([kind, params]) : ''
-  const seq = useRef(0)
+type PreviewInput = { kind: BotKind; account: number; params: Readonly<BotParams> }
+export type BotPreview = { input: PreviewInput; plan: BotPlan }
+type PreviewResult = { preview: BotPreview | null; err: { code: string; params?: Record<string, string> } | null }
+const noPreview: PreviewResult = { preview: null, err: null }
+
+/** 参数或账户变了就重新算（停顿 250 毫秒） */
+export function usePlan(kind: BotKind, account: number | null, params: BotParams | null): PreviewResult {
+  const key = account !== null && params ? JSON.stringify({ kind, account, params }) : ''
+  // 用独立的请求快照标记本次预览；改回原值也不能复用上一次结果。
+  const input = useMemo(() => key ? JSON.parse(key) as PreviewInput : null, [key])
+  const [out, setOut] = useState<(PreviewResult & { input: PreviewInput }) | null>(null)
   useEffect(() => {
-    if (!key) { setOut({ plan: null, err: null }); return }
-    const s = ++seq.current
+    if (!input) return
+    let active = true
     const id = window.setTimeout(async () => {
       try {
+        const { kind, params } = input
         const plan = await api<BotPlan>('POST', '/api/bots/preview', { kind, params })
-        if (s === seq.current) setOut({ plan, err: null })
+        if (active) setOut({ input, preview: { input, plan }, err: null })
       } catch (e) {
         const x = e as { code?: string; params?: Record<string, string> }
-        if (s === seq.current) setOut({ plan: null, err: { code: x.code ?? 'INTERNAL_ERROR', params: x.params } })
+        if (active) setOut({ input, preview: null, err: { code: x.code ?? 'INTERNAL_ERROR', params: x.params } })
       }
     }, 250)
-    return () => window.clearTimeout(id)
-  }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
-  return out
+    return () => { active = false; window.clearTimeout(id) }
+  }, [input])
+  return out && out.input === input ? out : noPreview
 }
 
 /** 没填的数字字段发 0，后端按没设处理 */
